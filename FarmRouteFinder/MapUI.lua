@@ -43,6 +43,44 @@ local function ZoneID()
 end
 MapUI.ZoneID = ZoneID
 
+-- la zone où se trouve le joueur (en remontant d'une sous-carte : grotte, ville...)
+local function PlayerZone()
+  local id = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  for _ = 1, 5 do
+    if not id then return nil end
+    if IsZoneMap(id) then return id end
+    local mi = C_Map.GetMapInfo(id)
+    id = mi and mi.parentMapID
+  end
+end
+
+-- la zone de la liste : celle affichée sur la carte, sinon celle du joueur
+local function MenuZone()
+  local id = ZoneID()
+  if IsZoneMap(id) then return id end
+  return PlayerZone()
+end
+
+local function ZoneName(id)
+  local mi = id and C_Map.GetMapInfo(id)
+  if mi and mi.name and mi.name ~= "" then return mi.name end
+  local u = ForeverDB and ForeverDB.umap and ForeverDB.umap[id]
+  return (u and u[1]) or tostring(id)
+end
+
+-- affiche une zone : la carte de Blizzard change de carte, celle d'OpenMap glisse jusqu'à la zone
+local function GoTo(uiMap)
+  if not uiMap then return end
+  local o = OM()
+  if o and o.IsStitched() and o.version >= 1 and o.ShowWorld and o.WorldFromMap then
+    local u, v = o.WorldFromMap(uiMap, 0.5, 0.5)
+    if u and o.ShowWorld(u, v) then MapUI.Refresh(); return end
+  end
+  if WorldMapFrame:GetMapID() ~= uiMap then WorldMapFrame:SetMapID(uiMap) end
+  MapUI.Refresh()
+end
+MapUI.GoTo = GoTo
+
 -- position sur le canevas de la carte (0-1, éventuellement hors champ) d'un point (0-1) de la carte uiMap
 local function Place(uiMap, x, y)
   local o = OM()
@@ -81,11 +119,18 @@ local function Toggle(uiMap, key)
     if k == key then table.remove(l, i); MapUI.Refresh(); return end
   end
   l[#l + 1] = key
-  MapUI.Refresh()
+  -- une route choisie pour une autre zone que celle affichée : on y va
+  if uiMap ~= ZoneID() then GoTo(uiMap) else MapUI.Refresh() end
+end
+
+-- active une route (sans l'enlever si elle l'est déjà) et montre sa zone
+local function Activate(uiMap, key)
+  if not IsActive(uiMap, key) then local l = Active(uiMap); l[#l + 1] = key end
+  GoTo(uiMap)
 end
 
 function MapUI.ClearCurrent()
-  local id = ZoneID()
+  local id = MenuZone()
   if id then ns.Settings().routes[id] = {} end
   MapUI.Refresh()
 end
@@ -254,7 +299,16 @@ local function UpdateInfo()
   info:SetText(table.concat(lines, "\n"))
 end
 
+local function UpdateDropdownText()
+  if not dropdown then return end
+  local id = MenuZone()
+  local text = id and string.format(L.DROPDOWN_ZONE, ZoneName(id)) or L.DROPDOWN
+  MapUI.dropdownText = text
+  if dropdown.OverrideText then dropdown:OverrideText(text) else dropdown:SetDefaultText(text) end
+end
+
 function MapUI.Refresh()
+  UpdateDropdownText()
   -- ForeverDB n'est chargé que si une carte affichée a des routes (ou à l'ouverture de la liste)
   local maps = MapsToDraw()
   local zone = ZoneID()
@@ -305,15 +359,72 @@ local function FarmText(id, f)
   return s
 end
 
+-- sous-menu « Zone » : ma zone, puis les zones de chaque continent
+local function ZoneMenu(root, current)
+  local sub = root:CreateButton(string.format(L.ZONE_MENU, current and ZoneName(current) or "?"))
+  local function isSel(id) return id == current end
+  local function set(id) GoTo(id) end
+  local mine = PlayerZone()
+  if mine then sub:CreateRadio(string.format(L.MY_ZONE, ZoneName(mine)), isSel, set, mine) end
+  local groups, order = {}, {}
+  for _, z in ipairs(ns.Planner.Zones()) do
+    local p = (z.parent == 1414 or z.parent == 1415) and z.parent or 0
+    if not groups[p] then groups[p] = {}; order[#order + 1] = p end
+    table.insert(groups[p], z.id)
+  end
+  table.sort(order, function(a, b) return (a == 0 and 9999 or a) < (b == 0 and 9999 or b) end)
+  for _, p in ipairs(order) do
+    local list = groups[p]
+    table.sort(list, function(a, b) return ZoneName(a) < ZoneName(b) end)
+    local cont = sub:CreateButton(p == 0 and L.OTHER_MAPS or ZoneName(p))
+    if cont.SetScrollMode then cont:SetScrollMode(500) end
+    for _, id in ipairs(list) do cont:CreateRadio(ZoneName(id), isSel, set, id) end
+  end
+end
+
+local function BestLine(i, e)
+  local f = e.farm
+  local extra = ""
+  if f.skill and f.skill > 0 then extra = " |cff999999(" .. string.format(L.SKILL, f.skill) .. ")|r"
+  elseif f.minLv then extra = " |cff999999(" .. string.format(L.LEVEL, f.minLv, f.maxLv or f.minLv) .. ")|r" end
+  return string.format("%d. %s — %s%s", i, ZoneName(e.uiMap), ns.LocalName(f), extra), ns.Money(e.rate) .. "/h"
+end
+
+-- sous-menu « Meilleures zones » : un clic va dans la zone et trace la route
+local function BestMenu(root)
+  local list, done, total = ns.Planner.Ranking()
+  local sub = root:CreateButton(L.BEST_MENU)
+  if not list then
+    sub:CreateTitle("|cff999999" .. string.format(L.BEST_COMPUTING, done, total) .. "|r")
+    return
+  end
+  for _, kind in ipairs(ns.Planner.RANK_KINDS) do
+    sub:CreateTitle(L["KIND_" .. kind])
+    local l = list[kind] or {}
+    if #l == 0 then sub:CreateTitle("|cff999999" .. L.BEST_NONE .. "|r") end
+    for i, e in ipairs(l) do
+      local left, right = BestLine(i, e)
+      sub:CreateButton(left .. "  |cffffcc33≈ " .. right .. "|r", function() Activate(e.uiMap, e.key) end)
+    end
+  end
+end
+
 local function Generator(_, root)
-  local id = ZoneID()
   root:CreateTitle("Farm Route Finder")
+  if not ns.DB() then
+    root:CreateTitle("|cffff6666" .. L.NO_FDB .. "|r")
+    return
+  end
+  ns.Planner.RequestRanking(MapUI.RankingReady)
+  local id = MenuZone()
+  ZoneMenu(root, id)
+  BestMenu(root)
+  root:CreateDivider()
   if not IsZoneMap(id) then
     root:CreateTitle("|cff999999" .. L.OPEN_ZONE .. "|r")
     return
   end
-  local mi = C_Map.GetMapInfo(id)
-  root:CreateTitle("|cffffffff" .. ((mi and mi.name) or "") .. "|r")
+  root:CreateTitle("|cffffffff" .. ZoneName(id) .. "|r")
   local z = ns.Planner.Zone(id)
   if not z then
     root:CreateTitle("|cffff6666" .. L.NO_FDB .. "|r")
@@ -335,6 +446,51 @@ local function Generator(_, root)
   end
   root:CreateDivider()
   root:CreateButton(L.CLEAR, function() MapUI.ClearCurrent() end)
+end
+
+-- info-bulle de la liste : les meilleures zones du moment (top 3 par métier)
+local function ShowBest(owner)
+  if not GameTooltip then return end
+  GameTooltip:SetOwner(owner, "ANCHOR_BOTTOMLEFT")
+  GameTooltip:AddLine(L.BEST, 1, 0.82, 0)
+  if not ns.DB() then
+    GameTooltip:AddLine(L.NO_FDB, 1, 0.4, 0.4)
+    GameTooltip:Show()
+    return
+  end
+  ns.Planner.RequestRanking(MapUI.RankingReady)
+  local list, done, total = ns.Planner.Ranking()
+  if not list then
+    GameTooltip:AddLine(string.format(L.BEST_COMPUTING, done, total), 0.7, 0.7, 0.7)
+  else
+    for _, kind in ipairs(ns.Planner.RANK_KINDS) do
+      GameTooltip:AddLine(" ")
+      GameTooltip:AddLine(L["KIND_" .. kind], 0.4, 0.8, 1)
+      local l = list[kind] or {}
+      if #l == 0 then GameTooltip:AddLine(L.BEST_NONE, 0.6, 0.6, 0.6) end
+      for i, e in ipairs(l) do
+        local left, right = BestLine(i, e)
+        GameTooltip:AddDoubleLine(left, right, 1, 1, 1, 1, 0.8, 0.2)
+      end
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(L.BEST_NOTE, 0.6, 0.6, 0.6, true)
+    GameTooltip:AddLine(L.BEST_HINT, 0.6, 0.6, 0.6, true)
+    local s = ns.Settings()
+    if UmbralMarketFallback and (s.price == "auto" or s.price == "umbral") then
+      GameTooltip:AddLine(L.UMBRAL, 0.6, 0.6, 0.6)
+    end
+  end
+  GameTooltip:Show()
+end
+MapUI.ShowBest = ShowBest
+
+-- le classement est prêt : l'info-bulle ouverte est remise à jour
+function MapUI.RankingReady()
+  if dropdown and GameTooltip and GameTooltip.GetOwner and GameTooltip:GetOwner() == dropdown
+    and GameTooltip:IsShown() then
+    ShowBest(dropdown)
+  end
 end
 
 -- ouvre la liste des farms sous la souris (bouton d'OpenMap, clic droit)
@@ -378,11 +534,15 @@ function MapUI.Init()
   if CreateFrame and MenuUtil then
     dropdown = CreateFrame("DropdownButton", nil, WorldMapFrame.ScrollContainer, "WowStyle1DropdownTemplate")
     dropdown:SetPoint("TOPRIGHT", WorldMapFrame.ScrollContainer, "TOPRIGHT", -80, -6)
-    dropdown:SetWidth(150)
+    dropdown:SetWidth(200)
     dropdown:SetFrameStrata("HIGH")
     dropdown:SetDefaultText(L.DROPDOWN)
     dropdown:SetupMenu(Generator)
-    if dropdown.SetSelectionTranslator then dropdown:SetSelectionTranslator(function() return L.DROPDOWN end) end
+    if dropdown.SetSelectionTranslator then
+      dropdown:SetSelectionTranslator(function() return MapUI.dropdownText or L.DROPDOWN end)
+    end
+    dropdown:HookScript("OnEnter", ShowBest)
+    dropdown:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
   else
     ns.Print(L.NO_MENU)
   end

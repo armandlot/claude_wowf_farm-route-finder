@@ -45,8 +45,16 @@ de WoW Forever :
 
 ## Utilisation
 
-Ouvre la carte d'une zone, puis clique sur **Farm** en haut à droite, choisis une catégorie et coche un ou
+Ouvre la carte, puis clique sur **Farm : <zone>** en haut à droite, choisis une catégorie et coche un ou
 plusieurs farms. Les spawns connus apparaissent en petits points pâles, la boucle en trait plein.
+
+- **Zone** : la liste porte sur la zone affichée sur la carte, ou sur ta zone actuelle si la carte montre un
+  continent. Le sous-menu **Zone** permet d'en choisir une autre (ta zone actuelle en premier, puis par
+  continent) : la carte s'y déplace. Naviguer dans la carte change aussi la zone de la liste.
+- **Meilleures zones du moment** : survole le bouton **Farm** pour voir le top 3 des zones par métier
+  (herboristerie, minage, dépeçage), en or par heure. Le sous-menu **Meilleures zones** contient la même
+  liste : un clic ouvre la zone et trace la route. Le classement est calculé en tâche de fond (une vingtaine
+  de secondes la première fois), puis refait toutes les 30 minutes ou quand tu changes un réglage.
 
 Les commandes s'écrivent en français ou en anglais, quelle que soit la langue du client.
 
@@ -96,6 +104,12 @@ leurs conditions l'interdisent.
 5. Calcul : `durée = distance × 1,25 / vitesse + temps par point`. Un point ne rapporte sa valeur entière
    que si la boucle dure au moins son temps de réapparition (relevé ForeverDB pour les mobs, 5 min sinon).
 6. On garde la boucle qui maximise l'or par heure.
+
+**Meilleures zones** : calculer la vraie boucle de chaque farm de chaque zone prendrait plusieurs minutes.
+Une estimation rapide (les points les plus serrés jusqu'à remplir la durée minimale) classe tous les farms ;
+les 8 meilleures zones de chaque métier ont ensuite leur vraie boucle, et le top 3 vient de ces calculs.
+Les nœuds rares sont corrigés : un seul **Lotus noir** est présent à la fois par zone, et il revient en
+45 min environ (ForeverDB n'a pas de temps de réapparition pour les nœuds).
 
 Les distances sont **à vol d'oiseau** (étape 1). Voir `ROADMAP.md` pour l'étape 2 (relief et eau).
 

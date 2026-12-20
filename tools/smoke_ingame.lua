@@ -36,7 +36,13 @@ _G.CreateFrame = function(kind, name, parent, template)
 end
 _G.MenuUtil = {}
 _G.Enum = { UIMapType = { Zone = 3 } }
-_G.C_Map = { GetMapInfo = function(id) return { mapType = 3, name = "Carte " .. id } end }
+_G.C_Map = {
+  GetMapInfo = function(id)
+    if id == 1414 or id == 1415 then return { mapType = 2, name = "Continent " .. id } end
+    return { mapType = 3, name = "Carte " .. id, parentMapID = 1414 }
+  end,
+  GetBestMapForUnit = function() return uiMap end,
+}
 _G.C_AddOns = { LoadAddOn = function(n)
   if n == "ForeverDB" then
     local D = dofile("tools/fdb_load.lua")(dir); _G.ForeverDB = D; return true
@@ -85,6 +91,7 @@ _G.SlashCmdList = {}
 local mapId = uiMap
 _G.WorldMapFrame = Stub("WorldMapFrame")
 WorldMapFrame.GetMapID = function() return mapId end
+WorldMapFrame.SetMapID = function(self, id) mapId = id; print("carte affichée : " .. id) end
 WorldMapFrame.OnMapChanged = function() end
 WorldMapFrame.ScrollContainer = Stub("ScrollContainer")
 WorldMapFrame.ScrollContainer.Child = Stub("Canvas")
@@ -125,12 +132,18 @@ events(nil, "PLAYER_LOGIN")
 local dropdown
 for _, f in ipairs(frames) do if f._gen then dropdown = f end end
 assert(dropdown, "liste déroulante non créée")
-local checkboxes = {}
+local checkboxes, buttons, radios = {}, {}, {}
+local QUIET = false
 local function Root(prefix)
   return {
-    CreateTitle = function(_, t) print(prefix .. "[titre] " .. t) end,
+    CreateTitle = function(_, t) if not QUIET then print(prefix .. "[titre] " .. t) end end,
     CreateDivider = function() end,
-    CreateButton = function(_, t) print(prefix .. "[menu] " .. t); return Root(prefix .. "   ") end,
+    CreateButton = function(_, t, fn)
+      if not QUIET then print(prefix .. "[menu] " .. t) end
+      if fn then buttons[#buttons + 1] = { text = t, fn = fn } end
+      return Root(prefix .. "   ")
+    end,
+    CreateRadio = function(_, t, isSel, setSel, data) radios[#radios + 1] = { text = t, set = setSel, data = data } end,
     CreateCheckbox = function(_, t, isSel, setSel, data)
       checkboxes[#checkboxes + 1] = { text = t, set = setSel, data = data }
     end,
@@ -183,4 +196,30 @@ print("info-bulle d'un spawn :"); for _, l in ipairs(TIP) do print("   | " .. l)
 ns.MapUI.PrintDetail()
 SlashCmdList.FARMROUTEFINDER("boucle 8")
 SlashCmdList.FARMROUTEFINDER("")
+
+-- choix de la zone
+print(#radios .. " zones dans le sous-menu Zone ; " .. radios[1].text)
+assert(#radios > 40, "liste des zones incomplète")
+-- meilleures zones : info-bulle de la liste, calcul en tâche de fond, puis le sous-menu
+ns.MapUI.ShowBest(dropdown)
+print("info-bulle avant calcul :"); for _, l in ipairs(TIP) do print("   | " .. l) end
+local t0 = os.clock()
+frames_n = 0
+while runner._shown and frames_n < 1000000 do runner._scripts.OnUpdate(runner); frames_n = frames_n + 1 end
+print(string.format("classement : %d tranches de calcul, %.1f s", frames_n, os.clock() - t0))
+ns.MapUI.ShowBest(dropdown)
+print("info-bulle des meilleures zones :"); for _, l in ipairs(TIP) do print("   | " .. l) end
+assert(#TIP > 8, "classement vide")
+buttons = {}
+QUIET = true
+dropdown._gen(dropdown, Root(""))
+QUIET = false
+local best
+for _, b in ipairs(buttons) do if b.text:match("^1%. ") then best = b; break end end
+assert(best, "pas d'entrée dans « Meilleures zones »")
+print("clic : " .. best.text)
+best.fn()
+while runner._shown do runner._scripts.OnUpdate(runner) end
+ns.MapUI.Refresh()
+print("routes actives de la carte " .. WorldMapFrame:GetMapID() .. " : " .. table.concat(FarmRouteFinderDB.routes[WorldMapFrame:GetMapID()], ", "))
 print("OK : aucune erreur Lua")

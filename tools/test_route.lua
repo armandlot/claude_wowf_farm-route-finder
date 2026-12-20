@@ -39,5 +39,17 @@ local calls = 0
 Route.Solve(pts, { minLoop = 360, yield = function() calls = calls + 1 end })
 check(calls > 0, "yield appelé " .. calls .. " fois")
 
+-- 6) estimation rapide : du même ordre que la vraie boucle, et un farm plus dense est mieux classé
+local dense, sparse = {}, {}
+for i = 1, 60 do
+  dense[i] = { x = (i % 10) * 60, y = math.floor(i / 10) * 60, v = 100 }
+  sparse[i] = { x = (i % 10) * 250, y = math.floor(i / 10) * 250, v = 100 }
+end
+local o = { minLoop = 360, respawn = 300 }
+local ed, es, rd = Route.Estimate(dense, o), Route.Estimate(sparse, o), Route.Solve(dense, o)
+check(ed.rate > es.rate, "estimation : dense > clairsemé")
+check(ed.rate > rd.rate * 0.5 and ed.rate < rd.rate * 2, string.format("estimation %.0f proche du calcul %.0f", ed.rate, rd.rate))
+check(Route.Estimate(few, { minLoop = 600 }).short, "estimation : zone trop petite")
+
 print(fails == 0 and "TOUS LES TESTS PASSENT" or (fails .. " ÉCHEC(S)"))
 os.exit(fails == 0 and 0 or 1)

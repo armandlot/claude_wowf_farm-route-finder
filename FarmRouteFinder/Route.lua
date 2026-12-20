@@ -283,6 +283,37 @@ function Route.Solve(input, opts)
     candidates = n }
 end
 
+-- Estimation rapide de l'or/h d'un farm, sans construire la boucle (pour classer les zones entre elles).
+-- On prend les points les plus serrés (distance au plus proche voisin) jusqu'à remplir minLoop ; le pas
+-- moyen d'une boucle est compté 1,4 fois cette distance. Renvoie { rate, short } ou nil.
+function Route.Estimate(input, opts)
+  local o = Defaults(opts)
+  yieldFn, ops = o.yield, 0
+  local pts = Route.Merge(input, o.merge)
+  local n = #pts
+  if n == 0 then yieldFn = nil; return nil end
+  local steps = {}
+  for i = 1, n do
+    local best = math.huge
+    for j = 1, n do
+      if j ~= i then local d = dist(pts[i], pts[j]); if d < best then best = d end end
+    end
+    if best == math.huge then best = 0 end
+    steps[i] = { t = o.handle + 1.4 * best * o.detour / o.speed, v = pts[i].v }
+    tick(n)
+  end
+  table.sort(steps, function(a, b) return a.t < b.t end)
+  local T, V, short = 0, 0, true
+  for _, s in ipairs(steps) do
+    T, V = T + s.t, V + s.v
+    if T >= o.minLoop then short = false; break end
+  end
+  yieldFn = nil
+  if T <= 0 then return nil end
+  local fill = o.respawn > 0 and min(1, T / o.respawn) or 1
+  return { rate = V * fill / T * 3600, short = short }
+end
+
 -- vrai si deux segments de la boucle se croisent (pour les tests)
 function Route.HasCrossing(points)
   local n = #points

@@ -56,10 +56,16 @@ end
 
 -- Tout ce qu'on peut farmer sur une carte, regroupé par nom.
 -- opts.faction = "Alliance" / "Horde" (les PNJ amicaux sont ignorés pour le farm de mobs)
+-- opts.yield : appelée régulièrement (calcul en tâche de fond) ; opts.noCache : ne pas garder le résultat
 function Data.Zone(D, uiMap, opts)
   opts = opts or {}
   local ck = uiMap .. ":" .. tostring(opts.faction)
   if zoneCache[ck] then return zoneCache[ck] end
+  local steps = 0
+  local function tick()
+    steps = steps + 1
+    if opts.yield and steps % 400 == 0 then opts.yield() end
+  end
   local m = Geo.Map(D, uiMap)
   if not m then return nil end
 
@@ -101,6 +107,7 @@ function Data.Zone(D, uiMap, opts)
   local myLetter = opts.faction == "Alliance" and "A" or opts.faction == "Horde" and "H" or nil
   local inZone = {}
   for key in pairs(D.spw or {}) do
+    tick()
     if key:byte(1) == 99 then -- "c"
       local npc = tonumber(key:sub(2))
       local r = npc and D.npc[npc]
@@ -111,6 +118,7 @@ function Data.Zone(D, uiMap, opts)
     end
   end
   for key, maps in pairs(D.spm or {}) do
+    tick()
     if key:byte(1) == 99 and maps[uiMap] and not z.points[key] then
       local npc = tonumber(key:sub(2))
       local r = npc and D.npc[npc]
@@ -123,6 +131,7 @@ function Data.Zone(D, uiMap, opts)
 
   -- butin des créatures de la zone (index inverse de `drop`, limité à la zone)
   for item, r in pairs(D.drop or {}) do
+    tick()
     for i = 1, #r - 1, 2 do
       local npc = r[i]
       if inZone[npc] and (r[i + 1] or 0) > 0 then
@@ -151,7 +160,7 @@ function Data.Zone(D, uiMap, opts)
   for _, kind in ipairs(Data.KINDS) do
     table.sort(z.farms[kind], function(a, b) return a.name < b.name end)
   end
-  zoneCache[ck] = z
+  if not opts.noCache then zoneCache[ck] = z end
   return z
 end
 

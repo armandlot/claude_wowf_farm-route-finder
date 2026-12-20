@@ -52,6 +52,18 @@ local enUS = {
   MOB_SKIN = "skinning counted in mob farming: %s",
   YES = "yes", NO = "no",
   SHOWN = "routes shown", HIDDEN = "routes hidden",
+  -- choix de la zone, meilleures zones
+  DROPDOWN_ZONE = "Farm: %s",
+  ZONE_MENU = "Zone: %s",
+  MY_ZONE = "My current zone (%s)",
+  OTHER_MAPS = "Other",
+  BEST = "Best farming zones right now",
+  BEST_COMPUTING = "Computing... (%d/%d zones)",
+  BEST_NONE = "no loop found",
+  BEST_NOTE = "Estimate from current prices and your settings.",
+  BEST_HINT = "Dropdown > « Best zones »: click to go there.",
+  SKILL = "skill %d",
+  BEST_MENU = "Best zones",
 }
 
 local frFR = {
@@ -99,6 +111,18 @@ local frFR = {
   MOB_SKIN = "dépeçage dans le farm de mobs : %s",
   YES = "oui", NO = "non",
   SHOWN = "routes affichées", HIDDEN = "routes masquées",
+  -- choix de la zone, meilleures zones
+  DROPDOWN_ZONE = "Farm : %s",
+  ZONE_MENU = "Zone : %s",
+  MY_ZONE = "Ma zone actuelle (%s)",
+  OTHER_MAPS = "Autres",
+  BEST = "Meilleures zones de farm du moment",
+  BEST_COMPUTING = "Calcul en cours... (%d/%d zones)",
+  BEST_NONE = "aucune boucle trouvée",
+  BEST_NOTE = "Estimation selon les prix actuels et tes réglages.",
+  BEST_HINT = "Liste > « Meilleures zones » : clique pour y aller.",
+  SKILL = "compétence %d",
+  BEST_MENU = "Meilleures zones",
 }
 
 local deDE = {
@@ -145,6 +169,18 @@ local deDE = {
   MOB_SKIN = "Kürschnerei beim Gegner-Farmen: %s",
   YES = "ja", NO = "nein",
   SHOWN = "Routen eingeblendet", HIDDEN = "Routen ausgeblendet",
+  -- choix de la zone, meilleures zones
+  DROPDOWN_ZONE = "Farm: %s",
+  ZONE_MENU = "Zone: %s",
+  MY_ZONE = "Meine aktuelle Zone (%s)",
+  OTHER_MAPS = "Andere",
+  BEST = "Die besten Farmgebiete im Moment",
+  BEST_COMPUTING = "Wird berechnet... (%d/%d Zonen)",
+  BEST_NONE = "keine Runde gefunden",
+  BEST_NOTE = "Schätzung nach aktuellen Preisen und deinen Einstellungen.",
+  BEST_HINT = "Liste > « Beste Zonen »: zum Hingehen anklicken.",
+  SKILL = "Fertigkeit %d",
+  BEST_MENU = "Beste Zonen",
 }
 
 local esES = {
@@ -191,6 +227,18 @@ local esES = {
   MOB_SKIN = "desuello al farmear enemigos: %s",
   YES = "sí", NO = "no",
   SHOWN = "rutas mostradas", HIDDEN = "rutas ocultas",
+  -- choix de la zone, meilleures zones
+  DROPDOWN_ZONE = "Farmeo: %s",
+  ZONE_MENU = "Zona: %s",
+  MY_ZONE = "Mi zona actual (%s)",
+  OTHER_MAPS = "Otros",
+  BEST = "Mejores zonas de farmeo ahora",
+  BEST_COMPUTING = "Calculando... (%d/%d zonas)",
+  BEST_NONE = "no se encontró ningún circuito",
+  BEST_NOTE = "Estimación según los precios actuales y tus ajustes.",
+  BEST_HINT = "Lista > « Mejores zonas »: haz clic para ir.",
+  SKILL = "habilidad %d",
+  BEST_MENU = "Mejores zonas",
 }
 
 local itIT = {
@@ -237,6 +285,18 @@ local itIT = {
   MOB_SKIN = "scuoiatura nel farm di nemici: %s",
   YES = "sì", NO = "no",
   SHOWN = "percorsi mostrati", HIDDEN = "percorsi nascosti",
+  -- choix de la zone, meilleures zones
+  DROPDOWN_ZONE = "Farm: %s",
+  ZONE_MENU = "Zona: %s",
+  MY_ZONE = "La mia zona attuale (%s)",
+  OTHER_MAPS = "Altro",
+  BEST = "Migliori zone di farm al momento",
+  BEST_COMPUTING = "Calcolo in corso... (%d/%d zone)",
+  BEST_NONE = "nessun giro trovato",
+  BEST_NOTE = "Stima secondo i prezzi attuali e le tue impostazioni.",
+  BEST_HINT = "Elenco > « Migliori zone »: clicca per andarci.",
+  SKILL = "abilità %d",
+  BEST_MENU = "Migliori zone",
 }
 
 local ptBR = {
@@ -283,6 +343,18 @@ local ptBR = {
   MOB_SKIN = "esfolamento no farm de inimigos: %s",
   YES = "sim", NO = "não",
   SHOWN = "rotas mostradas", HIDDEN = "rotas ocultas",
+  -- choix de la zone, meilleures zones
+  DROPDOWN_ZONE = "Farm: %s",
+  ZONE_MENU = "Zona: %s",
+  MY_ZONE = "Minha zona atual (%s)",
+  OTHER_MAPS = "Outros",
+  BEST = "Melhores zonas de farm no momento",
+  BEST_COMPUTING = "Calculando... (%d/%d zonas)",
+  BEST_NONE = "nenhum circuito encontrado",
+  BEST_NOTE = "Estimativa pelos preços atuais e suas configurações.",
+  BEST_HINT = "Lista > « Melhores zonas »: clique para ir.",
+  SKILL = "perícia %d",
+  BEST_MENU = "Melhores zonas",
 }
 
 local ruRU = {
@@ -329,6 +401,18 @@ local ruRU = {
   MOB_SKIN = "снятие шкур при фарме противников: %s",
   YES = "да", NO = "нет",
   SHOWN = "маршруты показаны", HIDDEN = "маршруты скрыты",
+  -- choix de la zone, meilleures zones
+  DROPDOWN_ZONE = "Фарм: %s",
+  ZONE_MENU = "Зона: %s",
+  MY_ZONE = "Моя текущая зона (%s)",
+  OTHER_MAPS = "Другие",
+  BEST = "Лучшие зоны для фарма сейчас",
+  BEST_COMPUTING = "Расчёт... (%d/%d зон)",
+  BEST_NONE = "маршрут не найден",
+  BEST_NOTE = "Оценка по текущим ценам и вашим настройкам.",
+  BEST_HINT = "Список > « Лучшие зоны »: нажмите, чтобы перейти.",
+  SKILL = "навык %d",
+  BEST_MENU = "Лучшие зоны",
 }
 
 local LOCALES = { frFR = frFR, deDE = deDE, esES = esES, esMX = esES, itIT = itIT, ptBR = ptBR, ruRU = ruRU }
