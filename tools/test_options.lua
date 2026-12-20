@@ -71,7 +71,7 @@ local function Load(setup)
   _G.Settings, _G.InterfaceOptions_AddCategory, _G.InterfaceOptionsFrame_OpenToCategory, _G.MenuUtil = nil, nil, nil, nil
   _G.NaesFarmFinderOptions, _G.NaesFarmFinderMinimapButton = nil, nil
   setup()
-  assert(loadfile("NaesFarmFinder/Options.lua"))("NaesFarmFinder", ns)
+  assert(loadfile("naefarmfinder/Options.lua"))("naefarmfinder", ns)
   ns.Options.Init()
   return ns.Options
 end

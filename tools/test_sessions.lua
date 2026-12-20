@@ -59,7 +59,7 @@ _G.issecretvalue = function(v) return v == SECRET end
 
 local ns = {}
 for _, f in ipairs({ "Locale", "Core", "Player", "Prices", "Sessions", "History" }) do
-  assert(loadfile("NaesFarmFinder/" .. f .. ".lua"))("NaesFarmFinder", ns)
+  assert(loadfile("naefarmfinder/" .. f .. ".lua"))("naefarmfinder", ns)
 end
 NaesFarmFinderDB = { price = "vendor", ahCut = 0.05, sessions = {}, region = "eu", ruleset = "Normal" }
 ns.History.Init()

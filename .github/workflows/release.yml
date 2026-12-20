@@ -33,7 +33,7 @@ jobs:
       - name: Tests du moteur de route
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
-          for f in NaesFarmFinder/*.lua; do luac5.1 -p "$f"; done
+          for f in naefarmfinder/*.lua; do luac5.1 -p "$f"; done
           lua5.1 tools/test_route.lua
           lua5.1 tools/test_locale.lua
           lua5.1 tools/test_player.lua
@@ -45,18 +45,18 @@ jobs:
       - name: Construction du .zip
         run: |
           mkdir -p build
-          cp -r NaesFarmFinder build/
+          cp -r naefarmfinder build/
           # la version du .toc suit l'étiquette
-          sed -i "s/^## Version:.*/## Version: ${{ steps.v.outputs.version }}/" build/NaesFarmFinder/NaesFarmFinder.toc
-          (cd build && zip -qr "../NaesFarmFinder-${{ steps.v.outputs.version }}.zip" NaesFarmFinder)
-          unzip -l "NaesFarmFinder-${{ steps.v.outputs.version }}.zip"
+          sed -i "s/^## Version:.*/## Version: ${{ steps.v.outputs.version }}/" build/naefarmfinder/naefarmfinder.toc
+          (cd build && zip -qr "../naefarmfinder-${{ steps.v.outputs.version }}.zip" naefarmfinder)
+          unzip -l "naefarmfinder-${{ steps.v.outputs.version }}.zip"
 
       - name: Publication de la Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${{ steps.v.outputs.tag }}"
-          zip="NaesFarmFinder-${{ steps.v.outputs.version }}.zip"
+          zip="naefarmfinder-${{ steps.v.outputs.version }}.zip"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$zip" --clobber
           else

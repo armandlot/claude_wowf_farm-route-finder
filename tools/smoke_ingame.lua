@@ -139,13 +139,13 @@ end
 
 -- chargement de l'addon dans l'ordre du .toc
 local ns = {}
-for line in io.lines("NaesFarmFinder/NaesFarmFinder.toc") do
+for line in io.lines("naefarmfinder/naefarmfinder.toc") do
   local f = line:match("^([%w_]+%.lua)%s*$")
-  if f then assert(loadfile("NaesFarmFinder/" .. f))("NaesFarmFinder", ns) end
+  if f then assert(loadfile("naefarmfinder/" .. f))("naefarmfinder", ns) end
 end
 local events = frames[#frames]._scripts.OnEvent -- frame d'événements de Core.lua
 for _, f in ipairs(frames) do if f._scripts.OnEvent then events = f._scripts.OnEvent end end
-events(nil, "ADDON_LOADED", "NaesFarmFinder")
+events(nil, "ADDON_LOADED", "naefarmfinder")
 events(nil, "PLAYER_LOGIN")
 
 -- ouverture de la liste : on exécute le générateur de menu avec une racine factice

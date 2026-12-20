@@ -2,7 +2,7 @@
 -- dans le même ordre. Usage : lua5.1 tools/test_locale.lua
 local ns = {}
 _G.GetLocale = function() return "enUS" end
-assert(loadfile("NaesFarmFinder/Locale.lua"))("NaesFarmFinder", ns)
+assert(loadfile("naefarmfinder/Locale.lua"))("naefarmfinder", ns)
 local T = ns.LocaleTables
 local function specs(s)
   local out = {}

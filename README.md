@@ -36,7 +36,7 @@ names come from ForeverDB_Locales, shipped with ForeverDB. Item and zone names c
 1. Install **ForeverDB** (CurseForge project `forever-db`). It is the database that provides the gathering
    nodes, spawns, skinning and loot tables of WoW Forever. The addon loads it only when you open the
    dropdown (it uses ~60 MB of memory).
-2. Copy the `NaesFarmFinder/` folder into the `Interface/AddOns` folder of your WoW Forever client.
+2. Copy the `naefarmfinder/` folder into the `Interface/AddOns` folder of your WoW Forever client.
 3. Optional, for prices: **TradeSkillMaster** (with the TSM app), **Forever Profiteer** (with its desktop
    app for EU prices refreshed every hour) and/or **Auctionator**. Without them, the addon uses the
    ForeverDB_Full auction house records if that addon is loaded, then vendor prices.
@@ -44,7 +44,7 @@ names come from ForeverDB_Locales, shipped with ForeverDB. Item and zone names c
 
 > **Upgrading from Farm Route Finder:** the folder and saved variables were renamed. Delete the old
 > `FarmRouteFinder` folder. To keep your settings and session history, in
-> `WTF/Account/<account>/SavedVariables/`, copy `FarmRouteFinder.lua` to `NaesFarmFinder.lua` and replace
+> `WTF/Account/<account>/SavedVariables/`, copy `FarmRouteFinder.lua` to `naefarmfinder.lua` and replace
 > `FarmRouteFinderDB` with `NaesFarmFinderDB` inside it, with the game closed.
 
 ## Usage
@@ -201,7 +201,7 @@ Distances are **straight lines** (step 1). See `ROADMAP.md` (in French) for step
 
 ## Publishing a release
 
-The `.github/workflows/release.yml` workflow builds `NaesFarmFinder-<version>.zip` and attaches it to the
+The `.github/workflows/release.yml` workflow builds `naefarmfinder-<version>.zip` and attaches it to the
 GitHub **Releases**. It first checks the syntax and runs the offline tests (route, translations, "for me"
 filter, sessions, minimap, price sources, settings); the `.toc` version follows the tag. Run it from the
 **Actions** tab > **Release** > **Run workflow**, giving the version, or push a tag:
