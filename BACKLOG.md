@@ -1,0 +1,54 @@
+# Backlog — idées d'amélioration
+
+Priorité : **P1** = à faire bientôt, **P2** = utile, **P3** = plus tard. Taille : S (quelques heures),
+M (une journée), L (plusieurs jours). Les lots déjà faits sont dans `ROADMAP.md`.
+
+## Vérifier et fiabiliser
+
+| # | Idée | Prio | Taille |
+|---|---|---|---|
+| 1 | **Recette en jeu** : liste Farm et choix de zone, tracés, info-bulles, OpenMap, rappel Auctionator après un scan (le nom de l'API n'a pas pu être vérifié sur le code source) | P1 | S |
+| 2 | **Test de fumée dans la CI** : récupérer forever-db dans le workflow pour lancer `smoke_ingame.lua` à chaque Release (aujourd'hui seuls les tests du moteur et des traductions tournent) | P1 | S |
+| 3 | **Mesurer tes vrais temps** (récolte, kill + dépeçage, vitesse) à partir des événements du jeu, et proposer de recaler les réglages, comme SkinToWin (lecture seule, aucune automatisation) | P2 | M |
+| 4 | Compléter les **nœuds rares** (un seul présent à la fois, réapparition longue) au-delà du Lotus noir, d'après ce qu'on observe en jeu | P2 | S |
+
+## Classement des meilleures zones
+
+| # | Idée | Prio | Taille |
+|---|---|---|---|
+| 5 | **Filtre « pour moi »** : seulement les nœuds que ta compétence permet de récolter et les mobs de ton niveau (± quelques niveaux) | P1 | S |
+| 6 | **Garder le classement d'une session à l'autre** (SavedVariables), recalculé seulement si les prix ou les réglages ont changé : plus d'attente de 20 s à chaque connexion | P2 | S |
+| 7 | Option pour inclure les **élites** dans le top des mobs ciblés (en groupe), avec un temps par kill à part | P3 | S |
+| 8 | **Liquidité** : pénaliser les objets qui se vendent peu (quantités vues à l'hôtel des ventes) | P3 | M |
+
+## Carte et interface
+
+| # | Idée | Prio | Taille |
+|---|---|---|---|
+| 9 | **Sens de la boucle** (petites flèches) et **point de départ** le plus proche de toi | P1 | S |
+| 10 | **Minicarte** : points de la boucle et flèche vers le prochain arrêt (HereBeDragons-Pins) | P2 | M |
+| 11 | **Panneau de réglages** dans les options du jeu (Settings) en plus de `/frf` | P2 | M |
+| 12 | Envoyer la boucle vers **TomTom** (points de passage), pour qui utilise cet addon | P3 | S |
+| 13 | Couleur des arrêts selon ce qu'ils rapportent | P3 | S |
+
+## Distances réalistes (étape 2)
+
+| # | Idée | Prio | Taille |
+|---|---|---|---|
+| 14 | **Relief et eau** : plus court chemin A* sur la grille `tgrid` de ForeverDB (falaises interdites, eau pénalisée), tracé qui suit ce chemin | P2 | L |
+| 15 | **Navmesh** `ForeverDB_Nav` pour les grottes, ponts et bâtiments | P3 | L |
+| 16 | Grottes et mines sur plusieurs niveaux (sous-cartes) | P3 | M |
+
+## Prix
+
+| # | Idée | Prio | Taille |
+|---|---|---|---|
+| 17 | **Script planifié sur ton PC** (PowerShell + tâche planifiée Windows) qui met à jour les prix Umbral dans le dossier AddOns — en attente : on voit d'abord si tout fonctionne | P2 | S |
+| 18 | Workflow GitHub quotidien qui rafraîchit les prix Umbral et publie une Release (utile surtout pour une diffusion publique) | P3 | S |
+| 19 | Afficher la **source du prix** de chaque objet dans l'info-bulle d'un point (TSM, Auctionator, Umbral...) | P3 | S |
+
+## Publication (plus tard)
+
+| # | Idée | Prio | Taille |
+|---|---|---|---|
+| 20 | CurseForge / Wago : `.pkgmeta`, dépendance ForeverDB, captures d'écran, licence (ForeverDB est lu en jeu, rien n'est copié ; attribution Umbral) | P3 | M |

@@ -21,11 +21,12 @@
 | 5 | Calcul en tâche de fond (8 ms par image) | fait |
 | 6 | Carte : liste « Farm », tracé des boucles, plusieurs routes en couleurs, résumé | fait, **à tester en jeu** |
 | 7 | Tests hors jeu (moteur, test de fumée avec API simulée, simulateur SVG) | fait |
-| 8 | Étape 2 : relief et eau | à faire |
-| 9 | Minicarte (HereBeDragons-Pins), flèche vers le prochain point | à faire |
-| 10 | Estimations recalées sur ton jeu (temps réel par kill/récolte, comme SkinToWin) | à faire |
-| 11 | Traductions des noms (ForeverDB_Locales est déjà utilisé s'il est installé) | partiel |
-| 12 | Publication (CurseForge/Wago, `.pkgmeta`, dépendance ForeverDB) | plus tard |
+| 8 | Info-bulles des points et interface en 7 langues | fait |
+| 9 | Choix de la zone dans la liste, meilleures zones du moment (top 3 par métier et mobs ciblés) | fait |
+| 10 | Intégration Auctionator (recalcul après un scan) et date des prix dans les info-bulles | fait |
+| 11 | Releases GitHub automatiques (workflow `release.yml`) | fait |
+
+La suite (étape 2, minicarte, temps réels, publication...) est dans **`BACKLOG.md`**.
 
 ## Étape 2 : les zones où l'on ne peut pas marcher
 
