@@ -20,6 +20,50 @@ local function IsZoneMap(uiMap)
   return mi and mi.mapType == Enum.UIMapType.Zone
 end
 
+-- OpenMap (carte du monde assemblée) : son API publique, si elle est là
+local function OM()
+  local o = OpenMapAPI
+  if type(o) == "table" and o.major == 1 then return o end
+end
+local function Stitched()
+  local o = OM()
+  return o and o.IsStitched() and true or false
+end
+
+-- la région dont on parle : sur la carte assemblée d'OpenMap, celle au centre de la vue ;
+-- sinon la carte affichée
+local function ZoneID()
+  local o = OM()
+  if o and o.IsStitched() and o.GetView and o.MapAt then
+    local u, v = o.GetView()
+    local z = u and o.MapAt(u, v)
+    if z and IsZoneMap(z) then return z end
+  end
+  return MapID()
+end
+MapUI.ZoneID = ZoneID
+
+-- position sur le canevas de la carte (0-1, éventuellement hors champ) d'un point (0-1) de la carte uiMap
+local function Place(uiMap, x, y)
+  local o = OM()
+  if o and o.IsStitched() then
+    local u, v = o.WorldFromMap(uiMap, x, y)
+    if u then return o.MapFromWorld(MapID(), u, v) end
+    return nil
+  end
+  if uiMap == MapID() then return x, y end
+end
+
+-- les cartes dont on dessine les routes : toutes celles qui en ont avec OpenMap (la vue montre les voisines)
+local function MapsToDraw()
+  if not Stitched() then return { MapID() } end
+  local out = {}
+  for uiMap, keys in pairs(ns.Settings().routes) do
+    if #keys > 0 then out[#out + 1] = uiMap end
+  end
+  return out
+end
+
 local function Active(uiMap)
   local r = ns.Settings().routes
   r[uiMap] = r[uiMap] or {}
@@ -41,7 +85,7 @@ local function Toggle(uiMap, key)
 end
 
 function MapUI.ClearCurrent()
-  local id = MapID()
+  local id = ZoneID()
   if id then ns.Settings().routes[id] = {} end
   MapUI.Refresh()
 end
@@ -80,36 +124,54 @@ end
 
 local function Draw()
   ClearDrawing()
-  if not overlay or not WorldMapFrame:IsShown() then return end
-  local id = MapID()
-  if not id or not ForeverDB then return end
+  if not overlay or not WorldMapFrame:IsShown() or not ns.Settings().show then return end
+  if not MapID() or not ForeverDB then return end
+  -- au-dessus de l'image de la carte assemblée d'OpenMap
+  local o = OM()
+  local top = o and o.version >= 2 and o.ArtTopLevel and o.ArtTopLevel()
+  if top and overlay:GetFrameLevel() <= top then overlay:SetFrameLevel(top + 5) end
   local w, h = overlay:GetWidth(), overlay:GetHeight()
-  local scale = WorldMapFrame.ScrollContainer.GetCanvasScale and WorldMapFrame.ScrollContainer:GetCanvasScale() or 1
-  local thick = 3 / math.max(scale, 0.01)
-  for i, key in ipairs(Active(id)) do
-    local r = ns.Planner.Result(id, key)
-    local c = COLORS[(i - 1) % #COLORS + 1]
-    if r then
-      -- tous les spawns connus, en petit et pâle
-      for _, p in ipairs(r.all) do
-        local d = Dot()
-        d:SetSize(6 / scale, 6 / scale)
-        d:SetVertexColor(c[1], c[2], c[3], 0.35)
-        d:SetPoint("CENTER", overlay, "TOPLEFT", p.x * w, -p.y * h)
-      end
-      -- la boucle
-      local pts = r.points
-      for k = 1, #pts do
-        local a, b = pts[k], pts[k % #pts + 1]
-        local l = Line()
-        l:SetThickness(thick)
-        l:SetColorTexture(c[1], c[2], c[3], 0.9)
-        l:SetStartPoint("TOPLEFT", overlay, a.mx * w, -a.my * h)
-        l:SetEndPoint("TOPLEFT", overlay, b.mx * w, -b.my * h)
-        local d = Dot()
-        d:SetSize(11 / scale, 11 / scale)
-        d:SetVertexColor(c[1], c[2], c[3], 1)
-        d:SetPoint("CENTER", overlay, "TOPLEFT", a.mx * w, -a.my * h)
+  -- épaisseur constante à l'écran, quel que soit le zoom (celui de Blizzard ou celui d'OpenMap)
+  local scale = overlay:GetEffectiveScale() / math.max(UIParent:GetEffectiveScale(), 0.01)
+  scale = math.max(scale, 0.01)
+  local thick = 3 / scale
+  for _, id in ipairs(MapsToDraw()) do
+    for i, key in ipairs(Active(id)) do
+      local r = ns.Planner.Result(id, key)
+      local c = COLORS[(i - 1) % #COLORS + 1]
+      if r then
+        -- tous les spawns connus, en petit et pâle
+        for _, p in ipairs(r.all) do
+          local x, y = Place(id, p.x, p.y)
+          if x then
+            local d = Dot()
+            d:SetSize(6 / scale, 6 / scale)
+            d:SetVertexColor(c[1], c[2], c[3], 0.35)
+            d:SetPoint("CENTER", overlay, "TOPLEFT", x * w, -y * h)
+          end
+        end
+        -- la boucle
+        local pts, pos = r.points, {}
+        for k, p in ipairs(pts) do
+          local x, y = Place(id, p.mx, p.my)
+          pos[k] = x and { x * w, -y * h } or false
+        end
+        for k = 1, #pts do
+          local a, b = pos[k], pos[k % #pts + 1]
+          if a and b then
+            local l = Line()
+            l:SetThickness(thick)
+            l:SetColorTexture(c[1], c[2], c[3], 0.9)
+            l:SetStartPoint("TOPLEFT", overlay, a[1], a[2])
+            l:SetEndPoint("TOPLEFT", overlay, b[1], b[2])
+          end
+          if a then
+            local d = Dot()
+            d:SetSize(11 / scale, 11 / scale)
+            d:SetVertexColor(c[1], c[2], c[3], 1)
+            d:SetPoint("CENTER", overlay, "TOPLEFT", a[1], a[2])
+          end
+        end
       end
     end
   end
@@ -118,7 +180,7 @@ end
 -- texte d'information sous la liste
 local function UpdateInfo()
   if not info then return end
-  local id = MapID()
+  local id = ZoneID()
   if not id or not IsZoneMap(id) then info:SetText(""); return end
   local lines = {}
   local z = ForeverDB and ns.Planner.Zone(id)
@@ -146,20 +208,26 @@ local function UpdateInfo()
 end
 
 function MapUI.Refresh()
-  local id = MapID()
-  -- ForeverDB n'est chargé que si cette carte a des routes à afficher (ou à l'ouverture de la liste)
-  if id and #Active(id) > 0 and ns.DB() then
-    for _, key in ipairs(Active(id)) do
-      ns.Planner.Request(id, key, function() Draw(); UpdateInfo() end)
+  -- ForeverDB n'est chargé que si une carte affichée a des routes (ou à l'ouverture de la liste)
+  local maps = MapsToDraw()
+  local zone = ZoneID()
+  if zone and zone ~= maps[1] then maps[#maps + 1] = zone end
+  for _, id in ipairs(maps) do
+    if id and #Active(id) > 0 and ns.DB() then
+      for _, key in ipairs(Active(id)) do
+        ns.Planner.Request(id, key, function() Draw(); UpdateInfo() end)
+      end
     end
   end
   Draw()
   UpdateInfo()
+  local o = OM()
+  if o and o.version >= 5 and o.RefreshMenuToggles then pcall(o.RefreshMenuToggles) end
 end
 
 -- détail des gains dans la discussion
 function MapUI.PrintDetail()
-  local id = MapID()
+  local id = ZoneID()
   if not id then return end
   local umbral = false
   for _, key in ipairs(Active(id)) do
@@ -192,7 +260,7 @@ local function FarmText(id, f)
 end
 
 local function Generator(_, root)
-  local id = MapID()
+  local id = ZoneID()
   root:CreateTitle("Farm Route Finder")
   if not IsZoneMap(id) then
     root:CreateTitle("|cff999999Ouvre la carte d'une zone|r")
@@ -220,6 +288,36 @@ local function Generator(_, root)
   root:CreateButton("Effacer les routes de cette carte", function() MapUI.ClearCurrent() end)
 end
 
+-- ouvre la liste des farms sous la souris (bouton d'OpenMap, clic droit)
+function MapUI.OpenMenu()
+  if MenuUtil and MenuUtil.CreateContextMenu then MenuUtil.CreateContextMenu(UIParent, Generator) end
+end
+
+-- intégration OpenMap : interrupteur dans son menu (et sur son plateau de boutons), suivi de sa vue
+local function HookOpenMap()
+  local o = OM()
+  if not o or MapUI.openMapHooked then return end
+  MapUI.openMapHooked = true
+  if o.RegisterMenuToggle then
+    pcall(o.RegisterMenuToggle, "FarmRouteFinder", {
+      id = "routes",
+      label = "Routes de farm",
+      icon = "Interface\\Icons\\INV_Misc_Map_01",
+      section = "Farm Route Finder",
+      get = function() return ns.Settings().show end,
+      set = function(on) ns.Settings().show = on and true or false; MapUI.Refresh() end,
+      onRightClick = MapUI.OpenMenu,
+      rightClickTip = "choisir les farms de la région",
+    })
+  end
+  if o.RegisterCallback then
+    local redraw = function() Draw(); UpdateInfo() end
+    pcall(o.RegisterCallback, MapUI, "OpenMap_ViewChanged", function() MapUI.Refresh() end)
+    pcall(o.RegisterCallback, MapUI, "OpenMap_StitchedChanged", redraw)
+    pcall(o.RegisterCallback, MapUI, "OpenMap_Showing", redraw)
+  end
+end
+
 function MapUI.Init()
   if not WorldMapFrame then return end
   local canvas = WorldMapFrame.ScrollContainer.Child
@@ -245,6 +343,7 @@ function MapUI.Init()
   info:SetJustifyH("RIGHT")
   info:SetShadowOffset(1, -1)
 
+  HookOpenMap()
   hooksecurefunc(WorldMapFrame, "OnMapChanged", MapUI.Refresh)
   if WorldMapFrame.OnCanvasScaleChanged then hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", Draw) end
   WorldMapFrame:HookScript("OnShow", MapUI.Refresh)

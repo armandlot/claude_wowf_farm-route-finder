@@ -16,7 +16,9 @@ local function Stub(name)
     if k == "Show" then return function(self) self._shown = true end end
     if k == "Hide" then return function(self) self._shown = false end end
     if k == "GetFrameLevel" then return function() return 1 end end
-    if k == "CreateLine" or k == "CreateTexture" or k == "CreateFontString" then
+    if k == "GetEffectiveScale" then return function() return 1 end end
+    if k == "CreateLine" then return function() LINES = (LINES or 0) + 1; return Stub(k) end end
+    if k == "CreateTexture" or k == "CreateFontString" then
       return function(self) local s = Stub(k); rawset(s, "_parent", self); return s end
     end
     if k == "SetText" then return function(self, txt) self._text = txt end end
@@ -62,6 +64,26 @@ WorldMapFrame.OnMapChanged = function() end
 WorldMapFrame.ScrollContainer = Stub("ScrollContainer")
 WorldMapFrame.ScrollContainer.Child = Stub("Canvas")
 WorldMapFrame.ScrollContainer.GetCanvasScale = function() return 1 end
+
+_G.UIParent = Stub("UIParent")
+
+-- OpenMap simulé (OPENMAP=1) : carte assemblée affichée, conversions identité
+local omToggle
+if os.getenv("OPENMAP") == "1" then
+  _G.OpenMapAPI = {
+    major = 1, version = 7,
+    IsStitched = function() return true end,
+    GetView = function() return 0.5, 0.5, 3 end,
+    MapAt = function() return uiMap end,
+    WorldFromMap = function(m, x, y) return x, y end,
+    MapFromWorld = function(m, u, v) return u, v end,
+    ArtTopLevel = function() return 500 end,
+    RegisterMenuToggle = function(owner, t) omToggle = t end,
+    RefreshMenuToggles = function() end,
+    RegisterCallback = function() end,
+  }
+  print("OpenMap simulé")
+end
 
 -- chargement de l'addon dans l'ordre du .toc
 local ns = {}
@@ -114,6 +136,13 @@ for _, f in ipairs(frames) do end
 local info = WorldMapFrame.ScrollContainer
 -- le FontString est un enfant créé par CreateFontString : on relit le dernier texte via MapUI
 ns.MapUI.Refresh()
+print("lignes de route créées : " .. tostring(LINES))
+assert((LINES or 0) > 0, "aucune ligne dessinée")
+if omToggle then
+  print("interrupteur OpenMap : " .. omToggle.label .. ", get=" .. tostring(omToggle.get()))
+  omToggle.set(false); assert(FarmRouteFinderDB.show == false)
+  omToggle.set(true); assert(FarmRouteFinderDB.show == true)
+end
 ns.MapUI.PrintDetail()
 SlashCmdList.FARMROUTEFINDER("boucle 8")
 SlashCmdList.FARMROUTEFINDER("")

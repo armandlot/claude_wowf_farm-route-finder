@@ -20,6 +20,20 @@ plusieurs farms : les routes se **superposent**, chacune dans sa couleur, avec l
 2. Copie le dossier `FarmRouteFinder/` dans le dossier `Interface/AddOns` de ton client WoW Forever.
 3. Optionnel, pour les prix : **TradeSkillMaster** (avec l'appli TSM) et/ou **Auctionator**.
 
+## Utilisation avec OpenMap
+
+L'addon fonctionne aussi avec [OpenMap](https://www.curseforge.com/wow/addons/openmap), la carte assemblée
+de WoW Forever :
+
+- Les routes sont tracées sur la carte assemblée, celles des régions voisines aussi quand elles sont dans
+  la vue.
+- La liste **Farm** et le résumé concernent la région **au centre de la vue**.
+- Le menu d'OpenMap contient un interrupteur **Routes de farm** (section *Farm Route Finder*), qu'on peut
+  épingler sur la barre de boutons d'OpenMap. Clic gauche : afficher / masquer les routes. Clic droit :
+  ouvrir la liste des farms de la région.
+- En combat, OpenMap affiche sa propre vue par-dessus la carte de Blizzard : les routes y sont masquées
+  jusqu'à la fin du combat.
+
 ## Utilisation
 
 Ouvre la carte d'une zone, puis clique sur **Farm** en haut à droite, choisis une catégorie et coche un ou
@@ -36,6 +50,7 @@ plusieurs farms. Les spawns connus apparaissent en petits points pâles, la bouc
 | `/frf occupation 0.5` | part des points de spawn d'herbe/minerai occupés à un instant donné |
 | `/frf depecage on` | ajoute la valeur du dépeçage au farm de mobs |
 | `/frf detail` | détail des gains (objets, chances, prix et leur source) des routes affichées |
+| `/frf afficher` | affiche / masque les routes |
 | `/frf effacer` | enlève les routes de la carte affichée |
 
 ## D'où viennent les données
@@ -83,6 +98,10 @@ lua5.1 tools/test_route.lua
 
 ```bash
 lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+```
+
+```bash
+OPENMAP=1 lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
 ```
 
 ```bash

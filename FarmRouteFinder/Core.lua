@@ -18,6 +18,7 @@ local DEFAULTS = {
   ahCut = 0.05,        -- commission de l'hôtel des ventes
   ruleset = "Normal",  -- type de royaume pour les prix ForeverDB_Full / Umbral (Normal = PvE)
   region = "eu",
+  show = true,         -- afficher les routes (interrupteur d'OpenMap ou /frf afficher)
   routes = {},         -- [uiMap] = { farmKey, ... } routes affichées
 }
 
@@ -78,6 +79,7 @@ local function Help()
   print(string.format("  /frf recolte %d / combat %d - secondes par nœud / par mob", s.gatherTime, s.killTime))
   print(string.format("  /frf occupation %g - part des spawns d'herbe/minerai occupés", s.occupancy))
   print(string.format("  /frf depecage %s  - compter le dépeçage dans le farm de mobs", s.mobSkin and "on" or "off"))
+  print("  /frf afficher     - affiche / masque les routes")
   print("  /frf effacer      - enlève les routes de la carte affichée")
   print("  /frf detail       - détail des gains de chaque route affichée")
 end
@@ -106,6 +108,9 @@ SlashCmdList.FARMROUTEFINDER = function(msg)
     s.mobSkin = (rest == "on")
     ns.Planner.Invalidate()
     ns.Print("dépeçage dans le farm de mobs : " .. (s.mobSkin and "oui" or "non"))
+  elseif cmd == "afficher" then
+    s.show = not s.show
+    ns.Print("routes " .. (s.show and "affichées" or "masquées"))
   elseif cmd == "effacer" then
     ns.MapUI.ClearCurrent()
   elseif cmd == "detail" then
