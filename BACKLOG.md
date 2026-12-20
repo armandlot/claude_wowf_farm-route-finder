@@ -46,6 +46,7 @@ M (une journée), L (plusieurs jours). Les lots déjà faits sont dans `ROADMAP.
 
 | # | Idée | Prio | Taille |
 |---|---|---|---|
+| 16b | ~~**Forever Profiteer**~~ comme source de prix (mis à jour toutes les heures par son appli) : fait en v0.9.0 | — | — |
 | 17 | **Script planifié sur ton PC** (PowerShell + tâche planifiée Windows) qui met à jour les prix Umbral dans le dossier AddOns — en attente : on voit d'abord si tout fonctionne | P2 | S |
 | 18 | Workflow GitHub quotidien qui rafraîchit les prix Umbral et publie une Release (utile surtout pour une diffusion publique) | P3 | S |
 | 19 | Afficher la **source du prix** de chaque objet dans l'info-bulle d'un point (TSM, Auctionator, Umbral...) | P3 | S |

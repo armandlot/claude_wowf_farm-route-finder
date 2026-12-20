@@ -174,5 +174,6 @@ f:SetScript("OnEvent", function(_, event, arg1)
     ns.Sessions.Init()
     -- nouveaux prix Auctionator : routes et classement recalculés
     ns.Prices.HookAuctionator(function() ns.MapUI.PricesChanged() end)
+    ns.Prices.HookFP(function() ns.MapUI.PricesChanged() end)
   end
 end)

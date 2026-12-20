@@ -90,12 +90,23 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 | Besoin | Source | Comment |
 |---|---|---|
 | Points de récolte, spawns des mobs, dépeçage, or par mob, tables de loot, temps de réapparition, contours des zones | [ForeverDB](https://github.com/foreverfraddons/forever-db) (GPL-3.0) : données du client Forever, QuestieDB (Forever), VMaNGOS/cMaNGOS et relevés de joueurs sur Forever | lue **en jeu**, rien n'est copié dans cet addon |
-| Prix HV | TSM (`TSM_API`), puis Auctionator (`Auctionator.API.v1`) | API publiques des deux addons |
+| Prix HV | TSM (`TSM_API`), puis [Forever Profiteer](https://github.com/glides/forever-profiteer-releases), puis Auctionator (`Auctionator.API.v1`) | lus **en jeu** ; rien n'est copié (Forever Profiteer est « All Rights Reserved ») |
 | Prix de secours | [Umbral Market](https://umbralmarket.com/forever) (EU, royaumes PvE) | fichier `Prices_Umbral.lua` rempli par `tools/fetch_umbral_prices.sh` ; « Data by Umbral Market » est affiché comme l'exigent leurs conditions |
 | Prix de secours n°2 | relevés HV de ForeverDB_Full | seulement si ForeverDB_Full est déjà chargé |
 | Plancher | prix de vente au marchand | API du jeu, sinon ForeverDB |
 
 Le prix retenu est `max(prix HV − 5 % de commission, prix marchand)`.
+
+### Prix à jour toutes les heures avec Forever Profiteer
+
+Avec l'addon **Forever Profiteer** et son application de bureau (Windows) lancée, les prix de ton hôtel des
+ventes EU sont rafraîchis toutes les heures ; ils arrivent en jeu à la connexion ou au `/reload`. Farm Route
+Finder les lit en jeu (source `fp`, juste après TSM en mode `auto`) et recalcule routes et classement quand
+Forever Profiteer annonce de nouveaux prix ou la fin d'un scan.
+
+Forever Profiteer n'a pas d'API publique documentée : l'addon utilise les mêmes fonctions que d'autres
+addons (`ForeverProfiteer.Prices.Sell`, sinon `Analyzer.SaleAt`), chaque appel est protégé, et si elles
+changent, la source suivante (Auctionator, Umbral...) prend le relais.
 
 ### Mettre les prix à jour avec Auctionator
 

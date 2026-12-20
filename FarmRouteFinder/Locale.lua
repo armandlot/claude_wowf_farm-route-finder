@@ -38,7 +38,7 @@ local enUS = {
   HELP_INTRO = "open a zone map and use the « Farm » dropdown at the top right.",
   HELP_MOUNT = "  /frf mount %d  - mount speed bonus in %% (0, 60, 100)",
   HELP_LOOP = "  /frf loop %g  - minimum loop time in minutes",
-  HELP_PRICE = "  /frf price %s  - source: auto, tsm, auctionator, umbral, fdb, vendor",
+  HELP_PRICE = "  /frf price %s  - source: auto, tsm, fp, auctionator, umbral, fdb, vendor",
   HELP_TSM = "  /frf tsm %s  - TSM price source",
   HELP_TIMES = "  /frf gather %d / kill %d  - seconds per node / per mob",
   HELP_OCC = "  /frf occupancy %g  - share of herb/ore spawn points that are occupied",
@@ -111,6 +111,9 @@ local enUS = {
   MINIMAP = "Show on the minimap",
   MINIMAP_STATE = "minimap: %s",
   HELP_MINIMAP = "  /frf minimap  - show / hide the loop of your zone on the minimap",
+  -- Forever Profiteer
+  SYNC_FP = "Forever Profiteer: %s",
+  SYNC_FP_LOADED = "prices loaded, update time unknown",
 }
 
 local frFR = {
@@ -145,7 +148,7 @@ local frFR = {
   HELP_INTRO = "ouvre la carte d'une zone et utilise la liste « Farm » en haut à droite.",
   HELP_MOUNT = "  /frf monture %d  - bonus de vitesse en %% (0, 60, 100)",
   HELP_LOOP = "  /frf boucle %g  - durée minimale d'une boucle en minutes",
-  HELP_PRICE = "  /frf prix %s  - source : auto, tsm, auctionator, umbral, fdb, vendor",
+  HELP_PRICE = "  /frf prix %s  - source : auto, tsm, fp, auctionator, umbral, fdb, vendor",
   HELP_TSM = "  /frf tsm %s  - source de prix TSM",
   HELP_TIMES = "  /frf recolte %d / combat %d  - secondes par nœud / par mob",
   HELP_OCC = "  /frf occupation %g  - part des spawns d'herbe/minerai occupés",
@@ -217,6 +220,9 @@ local frFR = {
   MINIMAP = "Afficher sur la minicarte",
   MINIMAP_STATE = "minicarte : %s",
   HELP_MINIMAP = "  /frf minicarte  - affiche / masque la boucle de ta zone sur la minicarte",
+  -- Forever Profiteer
+  SYNC_FP = "Forever Profiteer : %s",
+  SYNC_FP_LOADED = "prix chargés, heure de mise à jour inconnue",
 }
 
 local deDE = {
@@ -250,7 +256,7 @@ local deDE = {
   HELP_INTRO = "öffne die Karte eines Gebiets und nutze oben rechts die Liste „Farm“.",
   HELP_MOUNT = "  /frf mount %d  - Reittierbonus in %% (0, 60, 100)",
   HELP_LOOP = "  /frf loop %g  - Mindestdauer einer Runde in Minuten",
-  HELP_PRICE = "  /frf price %s  - Quelle: auto, tsm, auctionator, umbral, fdb, vendor",
+  HELP_PRICE = "  /frf price %s  - Quelle: auto, tsm, fp, auctionator, umbral, fdb, vendor",
   HELP_TSM = "  /frf tsm %s  - TSM-Preisquelle",
   HELP_TIMES = "  /frf gather %d / kill %d  - Sekunden pro Vorkommen / pro Gegner",
   HELP_OCC = "  /frf occupancy %g  - Anteil der belegten Kräuter-/Erz-Spawnpunkte",
@@ -322,6 +328,9 @@ local deDE = {
   MINIMAP = "Auf der Minikarte anzeigen",
   MINIMAP_STATE = "Minikarte: %s",
   HELP_MINIMAP = "  /frf minimap  - Runde deiner Zone auf der Minikarte zeigen / verbergen",
+  -- Forever Profiteer
+  SYNC_FP = "Forever Profiteer: %s",
+  SYNC_FP_LOADED = "Preise geladen, Aktualisierungszeit unbekannt",
 }
 
 local esES = {
@@ -355,7 +364,7 @@ local esES = {
   HELP_INTRO = "abre el mapa de una zona y usa la lista «Farm» arriba a la derecha.",
   HELP_MOUNT = "  /frf mount %d  - bonificación de velocidad de la montura en %% (0, 60, 100)",
   HELP_LOOP = "  /frf loop %g  - duración mínima de una vuelta en minutos",
-  HELP_PRICE = "  /frf price %s  - fuente: auto, tsm, auctionator, umbral, fdb, vendor",
+  HELP_PRICE = "  /frf price %s  - fuente: auto, tsm, fp, auctionator, umbral, fdb, vendor",
   HELP_TSM = "  /frf tsm %s  - fuente de precios de TSM",
   HELP_TIMES = "  /frf gather %d / kill %d  - segundos por nodo / por enemigo",
   HELP_OCC = "  /frf occupancy %g  - parte de los puntos de hierbas/minerales ocupados",
@@ -427,6 +436,9 @@ local esES = {
   MINIMAP = "Mostrar en el minimapa",
   MINIMAP_STATE = "minimapa: %s",
   HELP_MINIMAP = "  /frf minimap  - muestra / oculta el circuito de tu zona en el minimapa",
+  -- Forever Profiteer
+  SYNC_FP = "Forever Profiteer: %s",
+  SYNC_FP_LOADED = "precios cargados, hora de actualización desconocida",
 }
 
 local itIT = {
@@ -460,7 +472,7 @@ local itIT = {
   HELP_INTRO = "apri la mappa di una zona e usa l'elenco «Farm» in alto a destra.",
   HELP_MOUNT = "  /frf mount %d  - bonus di velocità della cavalcatura in %% (0, 60, 100)",
   HELP_LOOP = "  /frf loop %g  - durata minima di un giro in minuti",
-  HELP_PRICE = "  /frf price %s  - fonte: auto, tsm, auctionator, umbral, fdb, vendor",
+  HELP_PRICE = "  /frf price %s  - fonte: auto, tsm, fp, auctionator, umbral, fdb, vendor",
   HELP_TSM = "  /frf tsm %s  - fonte prezzi TSM",
   HELP_TIMES = "  /frf gather %d / kill %d  - secondi per nodo / per nemico",
   HELP_OCC = "  /frf occupancy %g  - quota dei punti di erbe/minerali occupati",
@@ -532,6 +544,9 @@ local itIT = {
   MINIMAP = "Mostra sulla minimappa",
   MINIMAP_STATE = "minimappa: %s",
   HELP_MINIMAP = "  /frf minimap  - mostra / nasconde il giro della tua zona sulla minimappa",
+  -- Forever Profiteer
+  SYNC_FP = "Forever Profiteer: %s",
+  SYNC_FP_LOADED = "prezzi caricati, ora di aggiornamento sconosciuta",
 }
 
 local ptBR = {
@@ -565,7 +580,7 @@ local ptBR = {
   HELP_INTRO = "abra o mapa de uma zona e use a lista \"Farm\" no canto superior direito.",
   HELP_MOUNT = "  /frf mount %d  - bônus de velocidade da montaria em %% (0, 60, 100)",
   HELP_LOOP = "  /frf loop %g  - duração mínima de uma volta em minutos",
-  HELP_PRICE = "  /frf price %s  - fonte: auto, tsm, auctionator, umbral, fdb, vendor",
+  HELP_PRICE = "  /frf price %s  - fonte: auto, tsm, fp, auctionator, umbral, fdb, vendor",
   HELP_TSM = "  /frf tsm %s  - fonte de preços do TSM",
   HELP_TIMES = "  /frf gather %d / kill %d  - segundos por nó / por inimigo",
   HELP_OCC = "  /frf occupancy %g  - parte dos pontos de ervas/minérios ocupados",
@@ -637,6 +652,9 @@ local ptBR = {
   MINIMAP = "Mostrar no minimapa",
   MINIMAP_STATE = "minimapa: %s",
   HELP_MINIMAP = "  /frf minimap  - mostra / oculta o circuito da sua zona no minimapa",
+  -- Forever Profiteer
+  SYNC_FP = "Forever Profiteer: %s",
+  SYNC_FP_LOADED = "preços carregados, hora da atualização desconhecida",
 }
 
 local ruRU = {
@@ -670,7 +688,7 @@ local ruRU = {
   HELP_INTRO = "откройте карту зоны и воспользуйтесь списком «Farm» справа вверху.",
   HELP_MOUNT = "  /frf mount %d  - бонус скорости транспорта в %% (0, 60, 100)",
   HELP_LOOP = "  /frf loop %g  - минимальная длительность круга в минутах",
-  HELP_PRICE = "  /frf price %s  - источник: auto, tsm, auctionator, umbral, fdb, vendor",
+  HELP_PRICE = "  /frf price %s  - источник: auto, tsm, fp, auctionator, umbral, fdb, vendor",
   HELP_TSM = "  /frf tsm %s  - источник цен TSM",
   HELP_TIMES = "  /frf gather %d / kill %d  - секунд на точку / на противника",
   HELP_OCC = "  /frf occupancy %g  - доля занятых точек трав/руды",
@@ -742,6 +760,9 @@ local ruRU = {
   MINIMAP = "Показывать на миникарте",
   MINIMAP_STATE = "миникарта: %s",
   HELP_MINIMAP = "  /frf minimap  - показать / скрыть маршрут вашей зоны на миникарте",
+  -- Forever Profiteer
+  SYNC_FP = "Forever Profiteer: %s",
+  SYNC_FP_LOADED = "цены загружены, время обновления неизвестно",
 }
 
 local LOCALES = { frFR = frFR, deDE = deDE, esES = esES, esMX = esES, itIT = itIT, ptBR = ptBR, ruRU = ruRU }

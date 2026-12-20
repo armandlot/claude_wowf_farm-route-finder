@@ -1,6 +1,8 @@
 -- Prix des objets (cuivre). Sources, dans l'ordre en mode "auto" :
 --   1. TradeSkillMaster  : API publique TSM_API.GetCustomPriceValue (données de l'appli TSM, mises à jour hors jeu)
---   2. Auctionator       : API publique Auctionator.API.v1 (tes propres scans de l'hôtel des ventes)
+--   2. Forever Profiteer : prix de l'hôtel des ventes que son appli de bureau met à jour toutes les heures
+--                          (fonctions internes de l'addon : pas d'API publique documentée, tout appel est protégé)
+--   3. Auctionator       : API publique Auctionator.API.v1 (tes propres scans de l'hôtel des ventes)
 --   3. Umbral Market     : table de secours embarquée UmbralMarketFallback (fichier généré par tools/, si présent)
 --   4. ForeverDB_Full    : relevés d'hôtel des ventes partagés par les joueurs (seulement si l'addon est déjà chargé)
 --   5. Marchand          : prix de vente au PNJ (le minimum garanti)
@@ -16,6 +18,28 @@ local function TSM(item, s)
   if not (TSM_API and TSM_API.GetCustomPriceValue) then return nil end
   local ok, v = pcall(TSM_API.GetCustomPriceValue, s.tsmSource, "i:" .. item)
   return ok and type(v) == "number" and v > 0 and v or nil
+end
+
+-- Forever Profiteer : prix de vente unitaire avant commission (Prices.Sell), sinon le prix de mise en vente
+-- de son analyseur (Analyzer.SaleAt). Rien n'est copié : lu en jeu, comme TSM ou Auctionator.
+local function FP_(item)
+  local FP = _G.ForeverProfiteer
+  if type(FP) ~= "table" then return nil end
+  local P, A = FP.Prices, FP.Analyzer
+  if type(P) == "table" and type(P.Sell) == "function" then
+    local ok, v = pcall(P.Sell, item, nil)
+    if ok and type(v) == "number" and v > 0 then return v end
+  end
+  if type(A) == "table" and type(A.SaleAt) == "function" then
+    local here = false
+    if type(P) == "table" and type(P.AtBlackwaterAH) == "function" then
+      local ok, v = pcall(P.AtBlackwaterAH)
+      here = ok and v and true or false
+    end
+    local ok, s = pcall(A.SaleAt, item, nil, 1, here, nil)
+    if ok and type(s) == "table" and type(s.listEach) == "number" and s.listEach > 0 then return s.listEach end
+  end
+  return nil
 end
 
 local function Auctionator_(item)
@@ -65,11 +89,12 @@ end
 
 local AH = {
   tsm = TSM,
+  fp = function(item) return FP_(item) end,
   auctionator = function(item) return Auctionator_(item) end,
   umbral = Umbral,
   fdb = FDB,
 }
-local AUTO = { "tsm", "auctionator", "umbral", "fdb" }
+local AUTO = { "tsm", "fp", "auctionator", "umbral", "fdb" }
 
 -- renvoie le prix (cuivre) et le nom de la source, ou nil
 function Prices.Get(item)
@@ -119,16 +144,36 @@ end
 
 -- Auctionator : à chaque mise à jour de sa base (scan complet ou recherche à l'hôtel des ventes), on note
 -- l'heure et on prévient `changed` (une seule fois, quelques secondes après la dernière mise à jour).
-function Prices.HookAuctionator(changed)
-  local api = Auctionator and Auctionator.API and Auctionator.API.v1
-  if not (api and api.RegisterForDBUpdate) or Prices.auctionatorHooked then return false end
+-- regroupe les rafales de mises à jour : `changed` est appelé une fois, 3 s après la dernière
+local function Debounced(changed)
   local pending = false
-  local ok = pcall(api.RegisterForDBUpdate, "FarmRouteFinder", function()
-    ns.Settings().auctionatorSync = time()
+  return function()
     if pending then return end
     pending = true
     local function fire() pending = false; Prices.Reset(); changed() end
     if C_Timer and C_Timer.After then C_Timer.After(3, fire) else fire() end
+  end
+end
+
+-- Forever Profiteer : il annonce ses nouveaux prix (PRICES_UPDATED) et la fin de tes scans (SCAN_COMPLETE)
+function Prices.HookFP(changed)
+  local FP = _G.ForeverProfiteer
+  if Prices.fpHooked or type(FP) ~= "table" or type(FP.RegisterMessage) ~= "function" then return false end
+  local later = Debounced(changed)
+  local function onUpdate() ns.Settings().fpSync = time(); later() end
+  local ok1 = pcall(FP.RegisterMessage, FP, "PRICES_UPDATED", onUpdate)
+  local ok2 = pcall(FP.RegisterMessage, FP, "SCAN_COMPLETE", onUpdate)
+  Prices.fpHooked = ok1 or ok2
+  return Prices.fpHooked
+end
+
+function Prices.HookAuctionator(changed)
+  local api = Auctionator and Auctionator.API and Auctionator.API.v1
+  if not (api and api.RegisterForDBUpdate) or Prices.auctionatorHooked then return false end
+  local later = Debounced(changed)
+  local ok = pcall(api.RegisterForDBUpdate, "FarmRouteFinder", function()
+    ns.Settings().auctionatorSync = time()
+    later()
   end)
   Prices.auctionatorHooked = ok
   return ok
@@ -151,6 +196,9 @@ function Prices.SyncInfo()
     end
     out[#out + 1] = { source = "auctionator", ts = s.auctionatorSync, days = days }
   end
+  if type(_G.ForeverProfiteer) == "table" and (s.price == "auto" or s.price == "fp") then
+    out[#out + 1] = { source = "fp", ts = s.fpSync }
+  end
   local t = UmbralMarketFallback and UmbralMarketFallback[s.region .. "-" .. (RULESET_SET[s.ruleset] or "pve")]
   if t and (s.price == "auto" or s.price == "umbral") then
     out[#out + 1] = { source = "umbral", ts = type(t.ts) == "number" and t.ts or nil }
@@ -164,6 +212,7 @@ function Prices.Available()
   return {
     tsm = TSM_API ~= nil,
     auctionator = (Auctionator and Auctionator.API) ~= nil,
+    fp = type(_G.ForeverProfiteer) == "table",
     umbral = UmbralMarketFallback ~= nil,
     fdb = (ForeverDBFull and ForeverDBFull.ahprice) ~= nil,
     ruleset = s.ruleset,

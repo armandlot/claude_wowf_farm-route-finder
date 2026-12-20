@@ -152,6 +152,8 @@ local function AddSyncLines(tt)
     local w = When(e.ts, e.days)
     if e.source == "auctionator" then
       tt:AddLine(string.format(L.SYNC_AUCTIONATOR, w or L.SYNC_NEVER), 0.8, 0.8, 0.8)
+    elseif e.source == "fp" then
+      tt:AddLine(string.format(L.SYNC_FP, w or L.SYNC_FP_LOADED), 0.8, 0.8, 0.8)
     else
       tt:AddLine(string.format(L.SYNC_UMBRAL, w or "?"), 0.8, 0.8, 0.8)
     end
