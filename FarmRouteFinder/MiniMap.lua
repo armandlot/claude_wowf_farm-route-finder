@@ -91,8 +91,9 @@ local function PlayerPos(uiMap)
   if not (C_Map and C_Map.GetPlayerMapPosition) then return nil end
   local pos = C_Map.GetPlayerMapPosition(uiMap, "player")
   if not pos then return nil end
-  if pos.GetXY then return pos:GetXY() end
-  return pos.x, pos.y
+  local x, y
+  if pos.GetXY then x, y = pos:GetXY() else x, y = pos.x, pos.y end
+  return ns.Clean(x), ns.Clean(y)
 end
 
 local function IsSquare()
@@ -116,7 +117,7 @@ function MM.Draw()
   local k = R / yards
   local square = IsSquare()
   -- minicarte qui tourne : le joueur regarde toujours vers le haut
-  local rot = GetCVar and GetCVar("rotateMinimap") == "1" and GetPlayerFacing and GetPlayerFacing() or 0
+  local rot = GetCVar and GetCVar("rotateMinimap") == "1" and GetPlayerFacing and ns.Clean(GetPlayerFacing()) or 0
   local cs, sn = math.cos(-rot), math.sin(-rot)
   local thick = 2
   for i, key in ipairs(keys) do

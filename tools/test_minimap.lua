@@ -41,6 +41,7 @@ local ns = { MapUI = { COLORS = { { 1, 1, 0 } } } }
 local settings = { show = true, minimap = true, routes = { [1412] = { "herb:Test" } } }
 ns.Settings = function() return settings end
 ns.DB = function() return {} end
+ns.Clean = function(v) return v end
 -- une boucle carrée de 100 yards de côté, centrée 30 yards au nord du joueur, dans une zone de 1000 x 1000
 local result = {
   mapW = 1000, mapH = 1000,

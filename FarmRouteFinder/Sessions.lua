@@ -47,6 +47,7 @@ local function Now() return time() end
 
 -- « Creature-0-1-2-3-1234-0000 » -> "c1234" ; « GameObject-... » -> "o1234"
 local function GuidKey(guid)
+  guid = ns.Clean(guid)
   if type(guid) ~= "string" then return nil, nil end
   local kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)")
   if kind == "Creature" or kind == "Vehicle" then return "c" .. id, "creature" end
@@ -205,15 +206,15 @@ function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
 end
 
 function handlers.LOOT_OPENED()
-  local guid = GetLootSourceInfo and GetLootSourceInfo(1)
-  if not guid and UnitGUID then guid = UnitGUID("target") end
+  local guid = ns.Clean(GetLootSourceInfo and GetLootSourceInfo(1))
+  if not guid and UnitGUID then guid = ns.Clean(UnitGUID("target")) end
   local key, what = GuidKey(guid)
   local kind, name
   if cast and GetTime() - cast.at <= CAST_WINDOW then
     kind, name = cast.kind, cast.target
   elseif what == "creature" then
     kind = "kill"
-    if UnitGUID and UnitGUID("target") == guid then name = UnitName("target") end
+    if guid and UnitGUID and ns.Clean(UnitGUID("target")) == guid then name = ns.Clean(UnitName("target")) end
   end
   cast = nil
   if not kind then ctx = nil; return end -- coffre, objet de quête... : pas du farm
@@ -222,6 +223,7 @@ function handlers.LOOT_OPENED()
     local r = key:sub(1, 1) == "c" and ForeverDB.npc[id] or ForeverDB.obj and ForeverDB.obj[id]
     name = r and r[1]
   end
+  if type(name) ~= "string" then name = nil end
   ctx = { kind = kind, open = true, money = GetMoney() }
   S.Loot(kind, key, name or "?")
 end
@@ -252,9 +254,12 @@ local function CheckZone() S.Current() end
 handlers.ZONE_CHANGED_NEW_AREA = CheckZone
 handlers.PLAYER_ENTERING_WORLD = CheckZone
 
+-- les arguments secrets (donjons) deviennent nil : on ne les lit jamais
+local function Clean4(a, b, c, d) return ns.Clean(a), ns.Clean(b), ns.Clean(c), ns.Clean(d) end
+
 function S.OnEvent(event, ...)
   local h = handlers[event]
-  if h then h(...) end
+  if h then h(Clean4(...)) end
 end
 
 function S.Init()

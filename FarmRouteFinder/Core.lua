@@ -28,6 +28,14 @@ local DEFAULTS = {
 
 ns.DEFAULTS = DEFAULTS
 
+-- Valeurs « secrètes » (donjons, combat) : le jeu interdit de les lire, les comparer ou les indexer.
+-- ns.Clean(v) rend nil pour une valeur secrète, la valeur sinon.
+local issecret = issecretvalue
+function ns.Clean(v)
+  if v ~= nil and issecret and issecret(v) then return nil end
+  return v
+end
+
 local function Merge(dst, src)
   for k, v in pairs(src) do
     if dst[k] == nil then

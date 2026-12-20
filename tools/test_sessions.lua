@@ -48,6 +48,15 @@ _G.LOOT_ITEM_SELF = "Vous recevez le butin : %s."
 _G.LOOT_ITEM_SELF_MULTIPLE = "Vous recevez le butin : %sx%d."
 _G.C_Spell = { GetSpellName = function(id) return "sort" .. id end }
 
+-- valeur « secrète » simulée (donjon) : une chaîne que le jeu interdit d'indexer (guid:match lève une erreur)
+local SECRET = "Creature-0-1-2-3-99999-0000"
+local smt = getmetatable("")
+smt.__index = function(str, k)
+  if str == SECRET then error("attempt to index a secret string value") end
+  return string[k]
+end
+_G.issecretvalue = function(v) return v == SECRET end
+
 local ns = {}
 for _, f in ipairs({ "Locale", "Core", "Player", "Prices", "Sessions", "History" }) do
   assert(loadfile("FarmRouteFinder/" .. f .. ".lua"))("FarmRouteFinder", ns)
@@ -125,6 +134,15 @@ for i = 1, 6 do herb(); T = T + 60; gt = gt + 60 end
 T = T + 1000
 herb()
 check(#db.sessions == 2 and db.currentSession and db.currentSession.loots == 1, "pause > 15 min : session terminée, une nouvelle commence")
+
+-- 4 bis) donjon : GUID, noms et messages secrets ne doivent rien casser
+lootGuid = SECRET
+local okSecret, errSecret = pcall(function()
+  ev("UNIT_SPELLCAST_SENT", SECRET, SECRET, SECRET, SECRET)
+  ev("LOOT_OPENED"); ev("CHAT_MSG_LOOT", SECRET); ev("LOOT_CLOSED")
+end)
+lootGuid = nil
+check(okSecret, "valeurs secrètes (donjon) : aucune erreur" .. (errSecret and (" : " .. tostring(errSecret)) or ""))
 
 -- 5) classement et fenêtre
 local rank = ns.History.RankingRows()
