@@ -198,6 +198,8 @@ local function Generator(_, root)
     root:CreateTitle("|cff999999Ouvre la carte d'une zone|r")
     return
   end
+  local mi = C_Map.GetMapInfo(id)
+  root:CreateTitle("|cffffffff" .. ((mi and mi.name) or "") .. "|r")
   local z = ns.Planner.Zone(id)
   if not z then
     root:CreateTitle("|cffff6666ForeverDB n'est pas installé|r")

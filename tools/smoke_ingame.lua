@@ -29,7 +29,7 @@ local frames = {}
 _G.CreateFrame = function(kind, name, parent, template) local f = Stub(kind); frames[#frames + 1] = f; return f end
 _G.MenuUtil = {}
 _G.Enum = { UIMapType = { Zone = 3 } }
-_G.C_Map = { GetMapInfo = function(id) return { mapType = 3 } end }
+_G.C_Map = { GetMapInfo = function(id) return { mapType = 3, name = "Carte " .. id } end }
 _G.C_AddOns = { LoadAddOn = function(n)
   if n == "ForeverDB" then
     local D = dofile("tools/fdb_load.lua")(dir); _G.ForeverDB = D; return true
