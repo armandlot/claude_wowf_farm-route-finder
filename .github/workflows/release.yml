@@ -37,6 +37,7 @@ jobs:
           lua5.1 tools/test_route.lua
           lua5.1 tools/test_locale.lua
           lua5.1 tools/test_player.lua
+          lua5.1 tools/test_sessions.lua
 
       - name: Construction du .zip
         run: |

@@ -21,6 +21,7 @@ local DEFAULTS = {
   forMe = true,        -- filtre « pour moi » : métiers et niveau du personnage
   show = true,         -- afficher les routes (interrupteur d'OpenMap ou /frf afficher)
   routes = {},         -- [uiMap] = { farmKey, ... } routes affichées
+  sessions = {},       -- sessions de farm terminées (historique)
 }
 
 local function Merge(dst, src)
@@ -98,6 +99,7 @@ local function Help()
   print(string.format(L.HELP_OCC, s.occupancy))
   print(string.format(L.HELP_SKIN, s.mobSkin and "on" or "off"))
   print(string.format(L.HELP_FILTER, s.forMe and "on" or "off"))
+  print(L.HELP_HISTORY)
   print(L.HELP_SHOW)
   print(L.HELP_CLEAR)
   print(L.HELP_DETAIL)
@@ -107,7 +109,8 @@ end
 local NUM = { mount = "mount", monture = "mount", loop = "minLoop", boucle = "minLoop", gather = "gatherTime",
   recolte = "gatherTime", kill = "killTime", combat = "killTime", occupancy = "occupancy", occupation = "occupancy",
   stack = "stack", pile = "stack", detour = "detour" }
-local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = "clear", filtre = "filter" }
+local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = "clear", filtre = "filter",
+  historique = "history" }
 
 SLASH_FARMROUTEFINDER1 = "/frf"
 SlashCmdList.FARMROUTEFINDER = function(msg)
@@ -141,6 +144,8 @@ SlashCmdList.FARMROUTEFINDER = function(msg)
     ns.Print(s.show and L.SHOWN or L.HIDDEN)
   elseif cmd == "clear" then
     ns.MapUI.ClearCurrent()
+  elseif cmd == "history" then
+    ns.History.Toggle()
   elseif cmd == "detail" then
     ns.MapUI.PrintDetail()
   else
@@ -158,6 +163,8 @@ f:SetScript("OnEvent", function(_, event, arg1)
     Merge(FarmRouteFinderDB, DEFAULTS)
   elseif event == "PLAYER_LOGIN" then
     ns.MapUI.Init()
+    ns.History.Init()
+    ns.Sessions.Init()
     -- nouveaux prix Auctionator : routes et classement recalculés
     ns.Prices.HookAuctionator(function() ns.MapUI.PricesChanged() end)
   end

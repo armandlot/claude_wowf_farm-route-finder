@@ -44,15 +44,7 @@ end
 MapUI.ZoneID = ZoneID
 
 -- la zone où se trouve le joueur (en remontant d'une sous-carte : grotte, ville...)
-local function PlayerZone()
-  local id = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-  for _ = 1, 5 do
-    if not id then return nil end
-    if IsZoneMap(id) then return id end
-    local mi = C_Map.GetMapInfo(id)
-    id = mi and mi.parentMapID
-  end
-end
+local function PlayerZone() return ns.Player.Zone() end
 
 -- la zone de la liste : celle affichée sur la carte, sinon celle du joueur
 local function MenuZone()
@@ -483,6 +475,7 @@ local function Generator(_, root)
     ns.Planner.Invalidate()
     MapUI.Refresh()
   end)
+  root:CreateButton(L.OPEN_HISTORY, function() ns.History.Show() end)
   root:CreateDivider()
   if not IsZoneMap(id) then
     root:CreateTitle("|cff999999" .. L.OPEN_ZONE .. "|r")

@@ -219,6 +219,7 @@ print("info-bulle d'un spawn :"); for _, l in ipairs(TIP) do print("   | " .. l)
 ns.MapUI.PrintDetail()
 SlashCmdList.FARMROUTEFINDER("boucle 8")
 SlashCmdList.FARMROUTEFINDER("")
+SlashCmdList.FARMROUTEFINDER("historique")
 
 -- choix de la zone
 print(#radios .. " zones dans le sous-menu Zone ; " .. radios[1].text)

@@ -75,6 +75,7 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 | `/frf occupation 0.5` | `occupancy` | part des points de spawn d'herbe/minerai occupés à un instant donné |
 | `/frf depecage on` | `skin` | ajoute la valeur du dépeçage au farm de mobs |
 | `/frf filtre` | `filter` | filtre « pour moi » : active / désactive (`on`, `off`) |
+| `/frf historique` | `history` | fenêtre de l'historique des sessions de farm |
 | `/frf detail` | | détail des gains (objets, chances, prix et leur source) des routes affichées |
 | `/frf afficher` | `show` | affiche / masque les routes |
 | `/frf effacer` | `clear` | enlève les routes de la carte affichée |
@@ -108,6 +109,27 @@ L'addon respecte les règles des addons : il ne fait **qu'afficher** des informa
 action (déplacement, ciblage, récolte), ne contacte pas internet (c'est impossible en jeu), n'est pas payant
 et son code n'est pas obscurci. Les données externes viennent de bases ouvertes. Wowhead n'est pas aspiré :
 leurs conditions l'interdisent.
+
+## Sessions de farm et historique
+
+L'addon mesure ce que tu gagnes vraiment, à partir des événements du jeu (lecture seule) :
+
+- **Début** : au premier butin de farm dans une zone : une récolte (herbe, minerai : reconnue par le sort
+  de récolte lancé), un dépeçage, ou le butin d'un mob tué. Les coffres et autres objets ne comptent pas.
+- **Fin** : quand tu changes de zone, ou après 15 min sans butin. L'heure de fin est celle du **dernier
+  butin** (le trajet vers une autre zone ne compte pas). Un `/reload` ou une reconnexion dans la même zone
+  ne coupe pas la session.
+- **Gardée** seulement avec au moins 5 min (du premier au dernier butin) et 5 butins.
+- **Contenu** : objets reçus (messages « Vous recevez le butin », dans la langue du client) avec leur prix
+  au moment du farm, et l'or ramassé.
+
+La fenêtre **Historique** (liste **Farm** > « Historique des sessions », ou `/frf historique`) a deux onglets :
+
+- **Sessions** : date, zone, activité (type et cible principale), durée, **or/h à l'époque**, **or/h
+  actuel** (le même butin aux prix d'aujourd'hui) et l'écart. Clic sur un en-tête pour trier, clic droit
+  sur une session pour la supprimer.
+- **Classement** : tes farms (même zone, même activité, même cible) avec le nombre de sessions, le temps
+  total, la meilleure session et la moyenne aux prix actuels.
 
 ## Comment la boucle est choisie
 

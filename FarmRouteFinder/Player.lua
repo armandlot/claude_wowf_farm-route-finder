@@ -40,6 +40,18 @@ function Player.Profile()
   return p
 end
 
+-- la zone où se trouve le joueur (en remontant d'une sous-carte : grotte, ville...), ou nil
+function Player.Zone()
+  local id = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  for _ = 1, 5 do
+    if not id then return nil end
+    local mi = C_Map.GetMapInfo(id)
+    if not mi then return nil end
+    if mi.mapType == Enum.UIMapType.Zone then return id end
+    id = mi.parentMapID
+  end
+end
+
 -- compétence de dépeçage demandée par un mob (règle du jeu d'origine)
 function Player.SkinSkill(level)
   if level <= 10 then return 1 end

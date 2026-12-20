@@ -9,7 +9,7 @@
 ## Notes-ptBR: As melhores voltas de farm (herborismo, mineração, esfolamento, inimigos específicos) no mapa da zona, para WoW Forever.
 ## Notes-ruRU: Лучшие маршруты фарма (травничество, горное дело, снятие шкур, выбранные противники) на карте зоны, для WoW Forever.
 ## Author: armandlot
-## Version: 0.6.0-poc
+## Version: 0.7.0-poc
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 ## SavedVariables: FarmRouteFinderDB
 ## OptionalDeps: TradeSkillMaster, Auctionator, OpenMap
@@ -25,4 +25,6 @@ Player.lua
 Prices_Umbral.lua
 Prices.lua
 Planner.lua
+Sessions.lua
+History.lua
 MapUI.lua
