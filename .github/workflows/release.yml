@@ -40,6 +40,7 @@ jobs:
           lua5.1 tools/test_sessions.lua
           lua5.1 tools/test_minimap.lua
           lua5.1 tools/test_prices.lua
+          lua5.1 tools/test_options.lua
 
       - name: Construction du .zip
         run: |

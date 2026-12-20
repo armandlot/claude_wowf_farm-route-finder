@@ -484,6 +484,7 @@ local function Generator(_, root)
     ns.MiniMap.Request()
   end)
   root:CreateButton(L.OPEN_HISTORY, function() ns.History.Show() end)
+  root:CreateButton(L.OPEN_OPTIONS, function() ns.Options.Open() end)
   root:CreateDivider()
   if not IsZoneMap(id) then
     root:CreateTitle("|cff999999" .. L.OPEN_ZONE .. "|r")

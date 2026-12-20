@@ -150,7 +150,7 @@ events(nil, "PLAYER_LOGIN")
 
 -- ouverture de la liste : on exécute le générateur de menu avec une racine factice
 local dropdown
-for _, f in ipairs(frames) do if f._gen then dropdown = f end end
+for _, f in ipairs(frames) do if f._gen and not dropdown then dropdown = f end end -- la première : celle de la carte
 assert(dropdown, "liste déroulante non créée")
 local checkboxes, buttons, radios = {}, {}, {}
 local QUIET = false
@@ -220,6 +220,10 @@ ns.MapUI.PrintDetail()
 SlashCmdList.FARMROUTEFINDER("boucle 8")
 SlashCmdList.FARMROUTEFINDER("")
 SlashCmdList.FARMROUTEFINDER("historique")
+SlashCmdList.FARMROUTEFINDER("reglages")
+SlashCmdList.FARMROUTEFINDER("bouton")
+SlashCmdList.FARMROUTEFINDER("bouton")
+SlashCmdList.FARMROUTEFINDER("")
 
 -- choix de la zone
 print(#radios .. " zones dans le sous-menu Zone ; " .. radios[1].text)

@@ -29,6 +29,7 @@
 | 13 | Sessions de farm et historique (or/h réel, à l'époque et aux prix actuels, classement de tes farms) | fait (v0.7.0) |
 | 14 | Boucle de ta zone sur la minicarte (zoom, rotation, minicarte carrée) | fait (v0.8.0) |
 | 15 | Forever Profiteer comme source de prix (mis à jour toutes les heures) | fait (v0.9.0) |
+| 16 | Page de réglages (Options > AddOns) et bouton sur la minicarte | fait (v0.10.0, à publier) |
 
 **Rien n'a encore été testé dans le vrai jeu** : tout est vérifié hors jeu, avec une API WoW simulée et les
 vraies données ForeverDB. La recette en jeu est l'idée n°1 du backlog.

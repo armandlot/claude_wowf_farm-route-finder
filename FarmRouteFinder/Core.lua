@@ -20,10 +20,13 @@ local DEFAULTS = {
   region = "eu",
   forMe = true,        -- filtre « pour moi » : métiers et niveau du personnage
   minimap = true,      -- afficher aussi la boucle de ta zone sur la minicarte
+  minimapButton = { angle = 225, hide = false }, -- bouton de la minicarte (position, masqué)
   show = true,         -- afficher les routes (interrupteur d'OpenMap ou /frf afficher)
   routes = {},         -- [uiMap] = { farmKey, ... } routes affichées
   sessions = {},       -- sessions de farm terminées (historique)
 }
+
+ns.DEFAULTS = DEFAULTS
 
 local function Merge(dst, src)
   for k, v in pairs(src) do
@@ -102,6 +105,7 @@ local function Help()
   print(string.format(L.HELP_FILTER, s.forMe and "on" or "off"))
   print(L.HELP_HISTORY)
   print(L.HELP_MINIMAP)
+  print(L.HELP_OPTIONS)
   print(L.HELP_SHOW)
   print(L.HELP_CLEAR)
   print(L.HELP_DETAIL)
@@ -112,7 +116,8 @@ local NUM = { mount = "mount", monture = "mount", loop = "minLoop", boucle = "mi
   recolte = "gatherTime", kill = "killTime", combat = "killTime", occupancy = "occupancy", occupation = "occupancy",
   stack = "stack", pile = "stack", detour = "detour" }
 local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = "clear", filtre = "filter",
-  historique = "history", minicarte = "minimap" }
+  historique = "history", minicarte = "minimap",
+  reglages = "options", ["réglages"] = "options", config = "options", bouton = "button" }
 
 SLASH_FARMROUTEFINDER1 = "/frf"
 SlashCmdList.FARMROUTEFINDER = function(msg)
@@ -146,6 +151,12 @@ SlashCmdList.FARMROUTEFINDER = function(msg)
     ns.Print(s.show and L.SHOWN or L.HIDDEN)
   elseif cmd == "clear" then
     ns.MapUI.ClearCurrent()
+  elseif cmd == "options" then
+    ns.Options.Open()
+  elseif cmd == "button" then
+    s.minimapButton.hide = not s.minimapButton.hide
+    ns.Options.UpdateButton()
+    ns.Print(string.format(L.BUTTON_STATE, s.minimapButton.hide and L.NO or L.YES))
   elseif cmd == "minimap" then
     s.minimap = not s.minimap
     ns.MiniMap.Request()
@@ -171,6 +182,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     ns.MapUI.Init()
     ns.History.Init()
     ns.MiniMap.Init()
+    ns.Options.Init()
     ns.Sessions.Init()
     -- nouveaux prix Auctionator : routes et classement recalculés
     ns.Prices.HookAuctionator(function() ns.MapUI.PricesChanged() end)

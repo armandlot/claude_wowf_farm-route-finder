@@ -69,6 +69,14 @@ plusieurs farms. Les spawns connus apparaissent en petits points pâles, la bouc
   sur la minicarte, autour de toi : la boucle en trait plein, ses arrêts, et les spawns connus en pâle. Le
   tracé suit le zoom (dehors et dedans), la minicarte qui tourne et les minicartes carrées, et s'arrête au
   bord. Se désactive dans la liste (« Afficher sur la minicarte ») ou avec `/frf minicarte`.
+- **Réglages** : *Options du jeu > AddOns > Farm Route Finder*, le bouton de l'addon sur le bord de la
+  minicarte (clic gauche), l'entrée « Réglages » de la liste **Farm** ou `/frf options`. On y trouve
+  l'affichage (routes, minicarte, bouton, filtre « pour moi », dépeçage), la source des prix et la source
+  TSM, et les curseurs du calcul (monture, durée de boucle, temps par nœud et par mob, spawns occupés,
+  objets par récolte, détour), plus un bouton « Réglages par défaut ». Chaque changement recalcule les
+  routes et le classement.
+- **Bouton de la minicarte** : clic gauche, réglages ; clic droit, historique des sessions ; se déplace en
+  le glissant le long du bord. Se masque dans les réglages ou avec `/frf bouton`.
 - **Pour moi** (activé par défaut) : l'addon lit le niveau de ton personnage et ses métiers de récolte
   (herboristerie, minage, dépeçage, avec leur rang). Le classement ne garde que ce que tu peux faire :
   nœuds à ta portée (compétence requise ; à défaut, niveau de la zone), peaux de mobs que tu sais dépecer,
@@ -87,7 +95,7 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 | `/frf` | | aide et réglages actuels |
 | `/frf monture 60` | `mount` | bonus de vitesse de la monture en % (0 = à pied, 60, 100) |
 | `/frf boucle 6` | `loop` | durée minimale d'une boucle, en minutes |
-| `/frf prix auto` | `price` | source des prix : `auto`, `tsm`, `auctionator`, `umbral`, `fdb`, `vendor` |
+| `/frf prix auto` | `price` | source des prix : `auto`, `tsm`, `fp`, `auctionator`, `umbral`, `fdb`, `vendor` |
 | `/frf tsm DBMarket` | | source de prix TSM (toute chaîne de prix TSM valide) |
 | `/frf recolte 5` / `/frf combat 25` | `gather` / `kill` | secondes passées par nœud / par mob |
 | `/frf occupation 0.5` | `occupancy` | part des points de spawn d'herbe/minerai occupés à un instant donné |
@@ -95,6 +103,8 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 | `/frf filtre` | `filter` | filtre « pour moi » : active / désactive (`on`, `off`) |
 | `/frf minicarte` | `minimap` | affiche / masque la boucle de ta zone sur la minicarte |
 | `/frf historique` | `history` | fenêtre de l'historique des sessions de farm |
+| `/frf options` | `reglages` | page de réglages |
+| `/frf bouton` | `button` | affiche / masque le bouton de la minicarte |
 | `/frf detail` | | détail des gains (objets, chances, prix et leur source) des routes affichées |
 | `/frf afficher` | `show` | affiche / masque les routes |
 | `/frf effacer` | `clear` | enlève les routes de la carte affichée |
@@ -187,7 +197,7 @@ Les distances sont **à vol d'oiseau** (étape 1). Voir `ROADMAP.md` pour l'éta
 
 Le workflow `.github/workflows/release.yml` construit `FarmRouteFinder-<version>.zip` et le met dans les
 **Releases** GitHub. Il vérifie d'abord la syntaxe et lance les tests hors jeu (route, traductions, filtre
-« pour moi », sessions, minicarte, sources de prix) ; la version du `.toc` suit l'étiquette. Pour publier,
+« pour moi », sessions, minicarte, sources de prix, réglages) ; la version du `.toc` suit l'étiquette. Pour publier,
 pousse une étiquette :
 
 ```bash
@@ -238,6 +248,10 @@ lua5.1 tools/test_prices.lua
 ```
 
 ```bash
+lua5.1 tools/test_options.lua
+```
+
+```bash
 AUCTIONATOR=1 LEVEL=30 PROFS="Herboristerie:150,Dépeçage:130" lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
 ```
 
@@ -259,6 +273,8 @@ lua5.1 tools/simulate.lua <chemin/forever-db> 1412 herb Peacebloom Horde route.s
 - `test_sessions.lua` : détection des sessions de farm (récolte, kill, dépeçage, coffre ignoré, changement
   de zone, pause, seuils) et lignes de l'historique.
 - `test_minimap.lua` : tracé sur la minicarte (découpe au bord, rotation, zoom).
+- `test_options.lua` : page de réglages (3 systèmes d'options, curseurs, recalcul unique, réinitialisation)
+  et position du bouton de la minicarte.
 - `test_prices.lua` : ordre des sources de prix, Forever Profiteer simulé (repli, erreurs, mises à jour).
 - `simulate.lua` : liste les farms d'une carte (`uiMap`), ou calcule une boucle et l'exporte en SVG.
   Hors jeu, les prix sont approximés (prix marchand × 4).
