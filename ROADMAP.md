@@ -45,6 +45,7 @@ vraies données ForeverDB. La recette en jeu est l'idée n°1 du backlog.
 | v0.9.0 | Forever Profiteer comme source de prix |
 | v0.10.0 | Page de réglages (Options > AddOns) et bouton sur la minicarte |
 | v0.10.1 | Correctif : plus d'erreur Lua en donjon (valeurs secrètes du jeu ignorées) |
+| v0.10.2 | Date des prix Forever Profiteer lue dans ses données, commande `/frf fpinfo` |
 
 La suite (étape 2, minicarte, temps réels, publication...) est dans **`BACKLOG.md`**.
 
