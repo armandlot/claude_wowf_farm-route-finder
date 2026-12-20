@@ -51,6 +51,10 @@ plusieurs farms. Les spawns connus apparaissent en petits points pâles, la bouc
 - **Zone** : la liste porte sur la zone affichée sur la carte, ou sur ta zone actuelle si la carte montre un
   continent. Le sous-menu **Zone** permet d'en choisir une autre (ta zone actuelle en premier, puis par
   continent) : la carte s'y déplace. Naviguer dans la carte change aussi la zone de la liste.
+- **Minicarte** (activée par défaut) : les routes cochées pour la zone où tu te trouves s'affichent aussi
+  sur la minicarte, autour de toi : la boucle en trait plein, ses arrêts, et les spawns connus en pâle. Le
+  tracé suit le zoom (dehors et dedans), la minicarte qui tourne et les minicartes carrées, et s'arrête au
+  bord. Se désactive dans la liste (« Afficher sur la minicarte ») ou avec `/frf minicarte`.
 - **Pour moi** (activé par défaut) : l'addon lit le niveau de ton personnage et ses métiers de récolte
   (herboristerie, minage, dépeçage, avec leur rang). Le classement ne garde que ce que tu peux faire :
   nœuds à ta portée (compétence requise ; à défaut, niveau de la zone), peaux de mobs que tu sais dépecer,
@@ -75,6 +79,7 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 | `/frf occupation 0.5` | `occupancy` | part des points de spawn d'herbe/minerai occupés à un instant donné |
 | `/frf depecage on` | `skin` | ajoute la valeur du dépeçage au farm de mobs |
 | `/frf filtre` | `filter` | filtre « pour moi » : active / désactive (`on`, `off`) |
+| `/frf minicarte` | `minimap` | affiche / masque la boucle de ta zone sur la minicarte |
 | `/frf historique` | `history` | fenêtre de l'historique des sessions de farm |
 | `/frf detail` | | détail des gains (objets, chances, prix et leur source) des routes affichées |
 | `/frf afficher` | `show` | affiche / masque les routes |

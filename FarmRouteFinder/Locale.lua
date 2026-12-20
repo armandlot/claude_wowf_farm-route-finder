@@ -107,6 +107,10 @@ local enUS = {
   DURATION_H = "%d h %02d",
   DURATION_M = "%d min",
   HELP_HISTORY = "  /frf history  - farm session history",
+  -- minicarte
+  MINIMAP = "Show on the minimap",
+  MINIMAP_STATE = "minimap: %s",
+  HELP_MINIMAP = "  /frf minimap  - show / hide the loop of your zone on the minimap",
 }
 
 local frFR = {
@@ -209,6 +213,10 @@ local frFR = {
   DURATION_H = "%d h %02d",
   DURATION_M = "%d min",
   HELP_HISTORY = "  /frf historique  - historique des sessions de farm",
+  -- minicarte
+  MINIMAP = "Afficher sur la minicarte",
+  MINIMAP_STATE = "minicarte : %s",
+  HELP_MINIMAP = "  /frf minicarte  - affiche / masque la boucle de ta zone sur la minicarte",
 }
 
 local deDE = {
@@ -310,6 +318,10 @@ local deDE = {
   DURATION_H = "%d Std. %02d",
   DURATION_M = "%d Min.",
   HELP_HISTORY = "  /frf history  - Verlauf der Farm-Sitzungen",
+  -- minicarte
+  MINIMAP = "Auf der Minikarte anzeigen",
+  MINIMAP_STATE = "Minikarte: %s",
+  HELP_MINIMAP = "  /frf minimap  - Runde deiner Zone auf der Minikarte zeigen / verbergen",
 }
 
 local esES = {
@@ -411,6 +423,10 @@ local esES = {
   DURATION_H = "%d h %02d",
   DURATION_M = "%d min",
   HELP_HISTORY = "  /frf history  - historial de sesiones de farmeo",
+  -- minicarte
+  MINIMAP = "Mostrar en el minimapa",
+  MINIMAP_STATE = "minimapa: %s",
+  HELP_MINIMAP = "  /frf minimap  - muestra / oculta el circuito de tu zona en el minimapa",
 }
 
 local itIT = {
@@ -512,6 +528,10 @@ local itIT = {
   DURATION_H = "%d h %02d",
   DURATION_M = "%d min",
   HELP_HISTORY = "  /frf history  - cronologia delle sessioni di farm",
+  -- minicarte
+  MINIMAP = "Mostra sulla minimappa",
+  MINIMAP_STATE = "minimappa: %s",
+  HELP_MINIMAP = "  /frf minimap  - mostra / nasconde il giro della tua zona sulla minimappa",
 }
 
 local ptBR = {
@@ -613,6 +633,10 @@ local ptBR = {
   DURATION_H = "%d h %02d",
   DURATION_M = "%d min",
   HELP_HISTORY = "  /frf history  - histórico de sessões de farm",
+  -- minicarte
+  MINIMAP = "Mostrar no minimapa",
+  MINIMAP_STATE = "minimapa: %s",
+  HELP_MINIMAP = "  /frf minimap  - mostra / oculta o circuito da sua zona no minimapa",
 }
 
 local ruRU = {
@@ -714,6 +738,10 @@ local ruRU = {
   DURATION_H = "%d ч %02d",
   DURATION_M = "%d мин",
   HELP_HISTORY = "  /frf history  - история сессий фарма",
+  -- minicarte
+  MINIMAP = "Показывать на миникарте",
+  MINIMAP_STATE = "миникарта: %s",
+  HELP_MINIMAP = "  /frf minimap  - показать / скрыть маршрут вашей зоны на миникарте",
 }
 
 local LOCALES = { frFR = frFR, deDE = deDE, esES = esES, esMX = esES, itIT = itIT, ptBR = ptBR, ruRU = ruRU }

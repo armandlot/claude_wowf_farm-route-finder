@@ -95,6 +95,7 @@ local function Job(uiMap, farmKey)
     for _, p in ipairs(r.points) do p.mx, p.my = p.x / z.map.width, p.y / z.map.height end
     r.perVisit, r.detail, r.farm, r.opts = per, detail, f, o
     r.all = ns.Data.Points(z, f)
+    r.mapW, r.mapH = z.map.width, z.map.height -- yards : pour la minicarte
   end
   return r
 end

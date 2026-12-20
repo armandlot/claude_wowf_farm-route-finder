@@ -8,6 +8,7 @@ local COLORS = {
   { 1.00, 0.80, 0.20 }, { 0.30, 0.80, 1.00 }, { 1.00, 0.40, 0.40 },
   { 0.50, 1.00, 0.40 }, { 0.90, 0.50, 1.00 }, { 1.00, 1.00, 1.00 },
 }
+MapUI.COLORS = COLORS
 
 local overlay, dropdown, info
 local linePool, dotPool = {}, {}
@@ -474,6 +475,11 @@ local function Generator(_, root)
     s.forMe = not s.forMe
     ns.Planner.Invalidate()
     MapUI.Refresh()
+  end)
+  root:CreateCheckbox(L.MINIMAP, function() return ns.Settings().minimap end, function()
+    local s = ns.Settings()
+    s.minimap = not s.minimap
+    ns.MiniMap.Request()
   end)
   root:CreateButton(L.OPEN_HISTORY, function() ns.History.Show() end)
   root:CreateDivider()

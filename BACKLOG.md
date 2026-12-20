@@ -28,7 +28,8 @@ M (une journée), L (plusieurs jours). Les lots déjà faits sont dans `ROADMAP.
 | # | Idée | Prio | Taille |
 |---|---|---|---|
 | 9 | **Sens de la boucle** (petites flèches) et **point de départ** le plus proche de toi | P3 | S |
-| 10 | **Minicarte** : points de la boucle et flèche vers le prochain arrêt (HereBeDragons-Pins) | P2 | M |
+| 10 | ~~**Minicarte**~~ : boucle, arrêts et spawns sur la minicarte, fait en v0.8.0 | — | — |
+| 10b | Flèche vers le **prochain arrêt** de la boucle (sur la minicarte ou à l'écran) | P3 | S |
 | 11 | **Panneau de réglages** dans les options du jeu (Settings) en plus de `/frf` | P2 | M |
 | 12 | Envoyer la boucle vers **TomTom** (points de passage), pour qui utilise cet addon | P3 | S |
 | 13 | Couleur des arrêts selon ce qu'ils rapportent | P3 | S |

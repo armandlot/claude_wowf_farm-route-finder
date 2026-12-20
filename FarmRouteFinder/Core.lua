@@ -19,6 +19,7 @@ local DEFAULTS = {
   ruleset = "Normal",  -- type de royaume pour les prix ForeverDB_Full / Umbral (Normal = PvE)
   region = "eu",
   forMe = true,        -- filtre « pour moi » : métiers et niveau du personnage
+  minimap = true,      -- afficher aussi la boucle de ta zone sur la minicarte
   show = true,         -- afficher les routes (interrupteur d'OpenMap ou /frf afficher)
   routes = {},         -- [uiMap] = { farmKey, ... } routes affichées
   sessions = {},       -- sessions de farm terminées (historique)
@@ -100,6 +101,7 @@ local function Help()
   print(string.format(L.HELP_SKIN, s.mobSkin and "on" or "off"))
   print(string.format(L.HELP_FILTER, s.forMe and "on" or "off"))
   print(L.HELP_HISTORY)
+  print(L.HELP_MINIMAP)
   print(L.HELP_SHOW)
   print(L.HELP_CLEAR)
   print(L.HELP_DETAIL)
@@ -110,7 +112,7 @@ local NUM = { mount = "mount", monture = "mount", loop = "minLoop", boucle = "mi
   recolte = "gatherTime", kill = "killTime", combat = "killTime", occupancy = "occupancy", occupation = "occupancy",
   stack = "stack", pile = "stack", detour = "detour" }
 local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = "clear", filtre = "filter",
-  historique = "history" }
+  historique = "history", minicarte = "minimap" }
 
 SLASH_FARMROUTEFINDER1 = "/frf"
 SlashCmdList.FARMROUTEFINDER = function(msg)
@@ -144,6 +146,10 @@ SlashCmdList.FARMROUTEFINDER = function(msg)
     ns.Print(s.show and L.SHOWN or L.HIDDEN)
   elseif cmd == "clear" then
     ns.MapUI.ClearCurrent()
+  elseif cmd == "minimap" then
+    s.minimap = not s.minimap
+    ns.MiniMap.Request()
+    ns.Print(string.format(L.MINIMAP_STATE, s.minimap and L.YES or L.NO))
   elseif cmd == "history" then
     ns.History.Toggle()
   elseif cmd == "detail" then
@@ -164,6 +170,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "PLAYER_LOGIN" then
     ns.MapUI.Init()
     ns.History.Init()
+    ns.MiniMap.Init()
     ns.Sessions.Init()
     -- nouveaux prix Auctionator : routes et classement recalculés
     ns.Prices.HookAuctionator(function() ns.MapUI.PricesChanged() end)
