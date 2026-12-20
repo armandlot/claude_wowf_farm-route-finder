@@ -84,6 +84,17 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 
 Le prix retenu est `max(prix HV − 5 % de commission, prix marchand)`.
 
+### Mettre les prix à jour avec Auctionator
+
+Avec [Auctionator](https://www.curseforge.com/wow/addons/auctionator) installé, fais un scan à l'hôtel des
+ventes (scan complet, ou simples recherches). Dès que sa base de prix change, l'addon note l'heure, efface
+ses prix en cache et recalcule les routes affichées et le classement des meilleures zones (quelques
+secondes après la fin du scan). Rien à recharger.
+
+Les info-bulles (bouton **Farm** et points de la carte) indiquent la **date des prix** :
+- Auctionator : heure du dernier scan vu par l'addon (avant le premier, l'âge des prix d'Auctionator) ;
+- Umbral Market : date du relevé contenu dans `Prices_Umbral.lua`.
+
 ## Règles de Blizzard
 
 L'addon respecte les règles des addons : il ne fait **qu'afficher** des informations. Il n'automatise aucune

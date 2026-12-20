@@ -72,6 +72,18 @@ _G.C_Item = {
   GetItemNameByID = function(id) return "item" .. id end,
 }
 _G.GetTime = function() return os.clock() end
+_G.time, _G.date = os.time, os.date
+_G.C_Timer = { After = function(_, fn) fn() end }
+-- Auctionator simulé (AUCTIONATOR=1) : prix = 3 x marchand, âge 2 jours, rappel de mise à jour gardé
+local auctionatorCb
+if os.getenv("AUCTIONATOR") == "1" then
+  _G.Auctionator = { API = { v1 = {
+    GetAuctionPriceByItemID = function(_, id) local p = ForeverDB.iprice and ForeverDB.iprice[id]; return p and p[2] and p[2] * 3 or nil end,
+    GetAuctionAgeByItemID = function() return 2 end,
+    RegisterForDBUpdate = function(_, cb) auctionatorCb = cb end,
+  } } }
+  print("Auctionator simulé")
+end
 _G.UnitFactionGroup = function() return "Horde" end
 _G.GetLocale = function() return os.getenv("LOCALE") or "frFR" end
 -- info-bulle : on garde les lignes ajoutées
@@ -222,4 +234,14 @@ best.fn()
 while runner._shown do runner._scripts.OnUpdate(runner) end
 ns.MapUI.Refresh()
 print("routes actives de la carte " .. WorldMapFrame:GetMapID() .. " : " .. table.concat(FarmRouteFinderDB.routes[WorldMapFrame:GetMapID()], ", "))
+if auctionatorCb then
+  print("scan Auctionator simulé")
+  auctionatorCb()
+  assert(FarmRouteFinderDB.auctionatorSync, "date du scan non notée")
+  while runner._shown do runner._scripts.OnUpdate(runner) end
+  ns.MapUI.ShowBest(dropdown)
+  print("info-bulle après le scan :"); for i, l in ipairs(TIP) do if i > #TIP - 5 then print("   | " .. l) end end
+  local list = ns.Planner.Ranking()
+  assert(list, "classement non recalculé après le scan")
+end
 print("OK : aucune erreur Lua")

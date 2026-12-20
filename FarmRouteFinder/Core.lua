@@ -152,5 +152,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     Merge(FarmRouteFinderDB, DEFAULTS)
   elseif event == "PLAYER_LOGIN" then
     ns.MapUI.Init()
+    -- nouveaux prix Auctionator : routes et classement recalculés
+    ns.Prices.HookAuctionator(function() ns.MapUI.PricesChanged() end)
   end
 end)

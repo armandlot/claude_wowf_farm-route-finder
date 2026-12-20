@@ -117,6 +117,47 @@ function Prices.Forget(detail)
   for _, d in ipairs(detail) do cache[d.item] = nil end
 end
 
+-- Auctionator : à chaque mise à jour de sa base (scan complet ou recherche à l'hôtel des ventes), on note
+-- l'heure et on prévient `changed` (une seule fois, quelques secondes après la dernière mise à jour).
+function Prices.HookAuctionator(changed)
+  local api = Auctionator and Auctionator.API and Auctionator.API.v1
+  if not (api and api.RegisterForDBUpdate) or Prices.auctionatorHooked then return false end
+  local pending = false
+  local ok = pcall(api.RegisterForDBUpdate, "FarmRouteFinder", function()
+    ns.Settings().auctionatorSync = time()
+    if pending then return end
+    pending = true
+    local function fire() pending = false; Prices.Reset(); changed() end
+    if C_Timer and C_Timer.After then C_Timer.After(3, fire) else fire() end
+  end)
+  Prices.auctionatorHooked = ok
+  return ok
+end
+
+-- Dates des données de prix, pour l'info-bulle : { { source, ts (secondes) ou nil, days (âge en jours) ou nil } }
+-- Auctionator : heure du dernier scan vu par l'addon, sinon l'âge du prix le plus récent parmi les objets lus.
+local RULESET_SET = RULESET_UMBRAL
+function Prices.SyncInfo()
+  local s = ns.Settings()
+  local out = {}
+  local api = Auctionator and Auctionator.API and Auctionator.API.v1
+  if api and (s.price == "auto" or s.price == "auctionator") then
+    local days
+    if not s.auctionatorSync and api.GetAuctionAgeByItemID then
+      for item in pairs(cache) do
+        local ok, d = pcall(api.GetAuctionAgeByItemID, "FarmRouteFinder", item)
+        if ok and type(d) == "number" and (not days or d < days) then days = d end
+      end
+    end
+    out[#out + 1] = { source = "auctionator", ts = s.auctionatorSync, days = days }
+  end
+  local t = UmbralMarketFallback and UmbralMarketFallback[s.region .. "-" .. (RULESET_SET[s.ruleset] or "pve")]
+  if t and (s.price == "auto" or s.price == "umbral") then
+    out[#out + 1] = { source = "umbral", ts = type(t.ts) == "number" and t.ts or nil }
+  end
+  return out
+end
+
 -- sources disponibles (pour /frf)
 function Prices.Available()
   local s = ns.Settings()

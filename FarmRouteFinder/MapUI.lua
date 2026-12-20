@@ -135,6 +135,38 @@ function MapUI.ClearCurrent()
   MapUI.Refresh()
 end
 
+-- « 20/12/2026 14:32 (il y a 2 h) »
+local function When(ts, days)
+  if ts then
+    local ago = math.max(0, time() - ts)
+    local rel
+    if ago < 3600 then rel = string.format(L.AGO_MIN, math.max(1, math.floor(ago / 60)))
+    elseif ago < 86400 then rel = string.format(L.AGO_H, math.floor(ago / 3600))
+    else rel = string.format(L.AGO_D, math.floor(ago / 86400)) end
+    return date(L.DATE_FMT, ts) .. " (" .. rel .. ")"
+  end
+  if days then return days == 0 and L.TODAY or string.format(L.AGO_D, days) end
+  return nil
+end
+
+-- dates des prix utilisés, en bas des info-bulles
+local function AddSyncLines(tt)
+  local info = ns.Prices.SyncInfo()
+  if #info == 0 then return end
+  tt:AddLine(" ")
+  tt:AddLine(L.SYNC_TITLE, 0.4, 0.8, 1)
+  for _, e in ipairs(info) do
+    local w = When(e.ts, e.days)
+    if e.source == "auctionator" then
+      tt:AddLine(string.format(L.SYNC_AUCTIONATOR, w or L.SYNC_NEVER), 0.8, 0.8, 0.8)
+    else
+      tt:AddLine(string.format(L.SYNC_UMBRAL, w or "?"), 0.8, 0.8, 0.8)
+    end
+  end
+end
+MapUI.AddSyncLines = AddSyncLines
+
+-- le classement est prêt : l'info-bulle ouverte est remise à jour
 -- dessin ---------------------------------------------------------------------------------------------
 
 local function Line()
@@ -179,6 +211,7 @@ local function ShowTip(self)
       shown = shown + 1
     end
   end
+  if shown > 0 then AddSyncLines(GameTooltip) end
   GameTooltip:Show()
 end
 
@@ -476,16 +509,25 @@ local function ShowBest(owner)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L.BEST_NOTE, 0.6, 0.6, 0.6, true)
     GameTooltip:AddLine(L.BEST_HINT, 0.6, 0.6, 0.6, true)
-    local s = ns.Settings()
-    if UmbralMarketFallback and (s.price == "auto" or s.price == "umbral") then
-      GameTooltip:AddLine(L.UMBRAL, 0.6, 0.6, 0.6)
-    end
+  end
+  AddSyncLines(GameTooltip)
+  local s = ns.Settings()
+  if UmbralMarketFallback and (s.price == "auto" or s.price == "umbral") then
+    GameTooltip:AddLine(L.UMBRAL, 0.6, 0.6, 0.6)
   end
   GameTooltip:Show()
 end
 MapUI.ShowBest = ShowBest
 
--- le classement est prêt : l'info-bulle ouverte est remise à jour
+-- de nouveaux prix sont arrivés (scan Auctionator) : tout est recalculé, classement compris s'il existait
+function MapUI.PricesChanged()
+  local had = ns.Planner.Ranking() ~= nil
+  ns.Planner.Invalidate()
+  MapUI.Refresh()
+  if had then ns.Planner.RequestRanking(MapUI.RankingReady) end
+  MapUI.RankingReady()
+end
+
 function MapUI.RankingReady()
   if dropdown and GameTooltip and GameTooltip.GetOwner and GameTooltip:GetOwner() == dropdown
     and GameTooltip:IsShown() then

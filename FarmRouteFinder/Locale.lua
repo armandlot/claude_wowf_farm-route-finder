@@ -64,6 +64,16 @@ local enUS = {
   BEST_HINT = "Dropdown > « Best zones »: click to go there.",
   SKILL = "skill %d",
   BEST_MENU = "Best zones",
+  -- date des prix
+  SYNC_TITLE = "Prices last updated:",
+  SYNC_AUCTIONATOR = "Auctionator (your scans): %s",
+  SYNC_UMBRAL = "Umbral Market: %s",
+  SYNC_NEVER = "no scan yet, scan at the auction house",
+  DATE_FMT = "%Y-%m-%d %H:%M",
+  AGO_MIN = "%d min ago",
+  AGO_H = "%d h ago",
+  AGO_D = "%d days ago",
+  TODAY = "today",
 }
 
 local frFR = {
@@ -123,6 +133,16 @@ local frFR = {
   BEST_HINT = "Liste > « Meilleures zones » : clique pour y aller.",
   SKILL = "compétence %d",
   BEST_MENU = "Meilleures zones",
+  -- date des prix
+  SYNC_TITLE = "Dernière mise à jour des prix :",
+  SYNC_AUCTIONATOR = "Auctionator (tes scans) : %s",
+  SYNC_UMBRAL = "Umbral Market : %s",
+  SYNC_NEVER = "aucun scan, scanne à l'hôtel des ventes",
+  DATE_FMT = "%d/%m/%Y %H:%M",
+  AGO_MIN = "il y a %d min",
+  AGO_H = "il y a %d h",
+  AGO_D = "il y a %d j",
+  TODAY = "aujourd'hui",
 }
 
 local deDE = {
@@ -181,6 +201,16 @@ local deDE = {
   BEST_HINT = "Liste > « Beste Zonen »: zum Hingehen anklicken.",
   SKILL = "Fertigkeit %d",
   BEST_MENU = "Beste Zonen",
+  -- date des prix
+  SYNC_TITLE = "Preise zuletzt aktualisiert:",
+  SYNC_AUCTIONATOR = "Auctionator (deine Scans): %s",
+  SYNC_UMBRAL = "Umbral Market: %s",
+  SYNC_NEVER = "noch kein Scan, scanne im Auktionshaus",
+  DATE_FMT = "%d.%m.%Y %H:%M",
+  AGO_MIN = "vor %d Min.",
+  AGO_H = "vor %d Std.",
+  AGO_D = "vor %d Tagen",
+  TODAY = "heute",
 }
 
 local esES = {
@@ -239,6 +269,16 @@ local esES = {
   BEST_HINT = "Lista > « Mejores zonas »: haz clic para ir.",
   SKILL = "habilidad %d",
   BEST_MENU = "Mejores zonas",
+  -- date des prix
+  SYNC_TITLE = "Última actualización de precios:",
+  SYNC_AUCTIONATOR = "Auctionator (tus escaneos): %s",
+  SYNC_UMBRAL = "Umbral Market: %s",
+  SYNC_NEVER = "sin escaneo, escanea en la casa de subastas",
+  DATE_FMT = "%d/%m/%Y %H:%M",
+  AGO_MIN = "hace %d min",
+  AGO_H = "hace %d h",
+  AGO_D = "hace %d días",
+  TODAY = "hoy",
 }
 
 local itIT = {
@@ -297,6 +337,16 @@ local itIT = {
   BEST_HINT = "Elenco > « Migliori zone »: clicca per andarci.",
   SKILL = "abilità %d",
   BEST_MENU = "Migliori zone",
+  -- date des prix
+  SYNC_TITLE = "Ultimo aggiornamento dei prezzi:",
+  SYNC_AUCTIONATOR = "Auctionator (le tue scansioni): %s",
+  SYNC_UMBRAL = "Umbral Market: %s",
+  SYNC_NEVER = "nessuna scansione, scansiona alla casa d'aste",
+  DATE_FMT = "%d/%m/%Y %H:%M",
+  AGO_MIN = "%d min fa",
+  AGO_H = "%d h fa",
+  AGO_D = "%d giorni fa",
+  TODAY = "oggi",
 }
 
 local ptBR = {
@@ -355,6 +405,16 @@ local ptBR = {
   BEST_HINT = "Lista > « Melhores zonas »: clique para ir.",
   SKILL = "perícia %d",
   BEST_MENU = "Melhores zonas",
+  -- date des prix
+  SYNC_TITLE = "Última atualização dos preços:",
+  SYNC_AUCTIONATOR = "Auctionator (suas varreduras): %s",
+  SYNC_UMBRAL = "Umbral Market: %s",
+  SYNC_NEVER = "nenhuma varredura, faça uma na casa de leilões",
+  DATE_FMT = "%d/%m/%Y %H:%M",
+  AGO_MIN = "há %d min",
+  AGO_H = "há %d h",
+  AGO_D = "há %d dias",
+  TODAY = "hoje",
 }
 
 local ruRU = {
@@ -413,6 +473,16 @@ local ruRU = {
   BEST_HINT = "Список > « Лучшие зоны »: нажмите, чтобы перейти.",
   SKILL = "навык %d",
   BEST_MENU = "Лучшие зоны",
+  -- date des prix
+  SYNC_TITLE = "Цены обновлены:",
+  SYNC_AUCTIONATOR = "Auctionator (ваши сканы): %s",
+  SYNC_UMBRAL = "Umbral Market: %s",
+  SYNC_NEVER = "сканов нет, просканируйте аукцион",
+  DATE_FMT = "%d.%m.%Y %H:%M",
+  AGO_MIN = "%d мин назад",
+  AGO_H = "%d ч назад",
+  AGO_D = "%d дн. назад",
+  TODAY = "сегодня",
 }
 
 local LOCALES = { frFR = frFR, deDE = deDE, esES = esES, esMX = esES, itIT = itIT, ptBR = ptBR, ruRU = ruRU }
