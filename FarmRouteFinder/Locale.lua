@@ -74,6 +74,14 @@ local enUS = {
   AGO_H = "%d h ago",
   AGO_D = "%d days ago",
   TODAY = "today",
+  -- filtre « pour moi »
+  FOR_ME = "Only what I can farm",
+  YOU = "For you: level %d",
+  ALL_FARMS = "All farms (« for me » filter off)",
+  NOT_LEARNED = "profession not learned",
+  NEED_LEVEL = "level %d required",
+  FOR_ME_STATE = "« for me » filter: %s",
+  HELP_FILTER = "  /frf filter %s  - only what your character can farm (professions, skill, level)",
 }
 
 local frFR = {
@@ -143,6 +151,14 @@ local frFR = {
   AGO_H = "il y a %d h",
   AGO_D = "il y a %d j",
   TODAY = "aujourd'hui",
+  -- filtre « pour moi »
+  FOR_ME = "Seulement ce que je peux farmer",
+  YOU = "Pour toi : niv %d",
+  ALL_FARMS = "Tous les farms (filtre « pour moi » désactivé)",
+  NOT_LEARNED = "métier non appris",
+  NEED_LEVEL = "niveau %d requis",
+  FOR_ME_STATE = "filtre « pour moi » : %s",
+  HELP_FILTER = "  /frf filtre %s  - seulement ce que ton personnage peut farmer (métiers, compétence, niveau)",
 }
 
 local deDE = {
@@ -211,6 +227,14 @@ local deDE = {
   AGO_H = "vor %d Std.",
   AGO_D = "vor %d Tagen",
   TODAY = "heute",
+  -- filtre « pour moi »
+  FOR_ME = "Nur was ich farmen kann",
+  YOU = "Für dich: Stufe %d",
+  ALL_FARMS = "Alle Farmen (Filter « für mich » aus)",
+  NOT_LEARNED = "Beruf nicht erlernt",
+  NEED_LEVEL = "Stufe %d erforderlich",
+  FOR_ME_STATE = "Filter « für mich »: %s",
+  HELP_FILTER = "  /frf filter %s  - nur was dein Charakter farmen kann (Berufe, Fertigkeit, Stufe)",
 }
 
 local esES = {
@@ -279,6 +303,14 @@ local esES = {
   AGO_H = "hace %d h",
   AGO_D = "hace %d días",
   TODAY = "hoy",
+  -- filtre « pour moi »
+  FOR_ME = "Solo lo que puedo farmear",
+  YOU = "Para ti: nivel %d",
+  ALL_FARMS = "Todos los farmeos (filtro « para mí » desactivado)",
+  NOT_LEARNED = "profesión no aprendida",
+  NEED_LEVEL = "requiere nivel %d",
+  FOR_ME_STATE = "filtro « para mí »: %s",
+  HELP_FILTER = "  /frf filter %s  - solo lo que tu personaje puede farmear (profesiones, habilidad, nivel)",
 }
 
 local itIT = {
@@ -347,6 +379,14 @@ local itIT = {
   AGO_H = "%d h fa",
   AGO_D = "%d giorni fa",
   TODAY = "oggi",
+  -- filtre « pour moi »
+  FOR_ME = "Solo ciò che posso farmare",
+  YOU = "Per te: livello %d",
+  ALL_FARMS = "Tutti i farm (filtro « per me » disattivato)",
+  NOT_LEARNED = "professione non appresa",
+  NEED_LEVEL = "richiede livello %d",
+  FOR_ME_STATE = "filtro « per me »: %s",
+  HELP_FILTER = "  /frf filter %s  - solo ciò che il tuo personaggio può farmare (professioni, abilità, livello)",
 }
 
 local ptBR = {
@@ -415,6 +455,14 @@ local ptBR = {
   AGO_H = "há %d h",
   AGO_D = "há %d dias",
   TODAY = "hoje",
+  -- filtre « pour moi »
+  FOR_ME = "Só o que posso farmar",
+  YOU = "Para você: nível %d",
+  ALL_FARMS = "Todos os farms (filtro « para mim » desligado)",
+  NOT_LEARNED = "profissão não aprendida",
+  NEED_LEVEL = "requer nível %d",
+  FOR_ME_STATE = "filtro « para mim »: %s",
+  HELP_FILTER = "  /frf filter %s  - só o que seu personagem pode farmar (profissões, perícia, nível)",
 }
 
 local ruRU = {
@@ -483,6 +531,14 @@ local ruRU = {
   AGO_H = "%d ч назад",
   AGO_D = "%d дн. назад",
   TODAY = "сегодня",
+  -- filtre « pour moi »
+  FOR_ME = "Только то, что я могу фармить",
+  YOU = "Для вас: уровень %d",
+  ALL_FARMS = "Все фармы (фильтр « для меня » выключен)",
+  NOT_LEARNED = "профессия не изучена",
+  NEED_LEVEL = "нужен уровень %d",
+  FOR_ME_STATE = "фильтр « для меня »: %s",
+  HELP_FILTER = "  /frf filter %s  - только то, что ваш персонаж может фармить (профессии, навык, уровень)",
 }
 
 local LOCALES = { frFR = frFR, deDE = deDE, esES = esES, esMX = esES, itIT = itIT, ptBR = ptBR, ruRU = ruRU }

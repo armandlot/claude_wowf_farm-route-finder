@@ -382,11 +382,33 @@ end
 
 -- liste déroulante ------------------------------------------------------------------------------------
 
-local function FarmText(id, f)
-  local s = ns.LocalName(f) .. " |cff999999(" .. f.count .. ")|r"
+-- ce qui manque au personnage pour un farm (texte rouge), ou nil
+local function Missing(f, me)
+  local ok, why, need = ns.Player.Can(f, me)
+  if ok then return nil end
+  if why == "prof" then return L.NOT_LEARNED end
+  if why == "skill" then return string.format(L.SKILL, need) end
+  return string.format(L.NEED_LEVEL, need)
+end
+
+-- « Pour toi : niv 42 · Herboristerie 215 · Dépeçage 180 »
+local function ProfileLine()
+  local p = ns.Player.Profile()
+  local parts = { string.format(L.YOU, p.level) }
+  for _, kind in ipairs({ "herb", "ore", "skin" }) do
+    if p[kind] then parts[#parts + 1] = L["KIND_" .. kind] .. " " .. p[kind] end
+  end
+  return table.concat(parts, " · ")
+end
+
+local function FarmText(id, f, me)
+  local miss = Missing(f, me)
+  local s = (miss and "|cff808080" or "") .. ns.LocalName(f) .. (miss and "|r" or "") .. " |cff999999(" .. f.count .. ")|r"
+  if f.skill and f.skill > 0 and not miss then s = s .. " |cff999999" .. string.format(L.SKILL, f.skill) .. "|r" end
   if f.minLv then
     s = s .. " |cff999999" .. string.format(L.LEVEL, f.minLv, f.maxLv or f.minLv) .. (f.elite and L.ELITE or "") .. "|r"
   end
+  if miss then s = s .. " |cffff5555" .. miss .. "|r" end
   local r = ns.Planner.Result(id, f.key)
   if r then s = s .. "  |cffffcc33≈ " .. ns.Money(r.rate) .. "/h|r" end
   return s
@@ -427,6 +449,7 @@ end
 local function BestMenu(root)
   local list, done, total = ns.Planner.Ranking()
   local sub = root:CreateButton(L.BEST_MENU)
+  sub:CreateTitle("|cff999999" .. (ns.Settings().forMe and ProfileLine() or L.ALL_FARMS) .. "|r")
   if not list then
     sub:CreateTitle("|cff999999" .. string.format(L.BEST_COMPUTING, done, total) .. "|r")
     return
@@ -434,7 +457,9 @@ local function BestMenu(root)
   for _, kind in ipairs(ns.Planner.RANK_KINDS) do
     sub:CreateTitle(L["KIND_" .. kind])
     local l = list[kind] or {}
-    if #l == 0 then sub:CreateTitle("|cff999999" .. L.BEST_NONE .. "|r") end
+    if #l == 0 then
+      sub:CreateTitle("|cff999999" .. ((list.missing and list.missing[kind]) and L.NOT_LEARNED or L.BEST_NONE) .. "|r")
+    end
     for i, e in ipairs(l) do
       local left, right = BestLine(i, e)
       sub:CreateButton(left .. "  |cffffcc33≈ " .. right .. "|r", function() Activate(e.uiMap, e.key) end)
@@ -452,6 +477,12 @@ local function Generator(_, root)
   local id = MenuZone()
   ZoneMenu(root, id)
   BestMenu(root)
+  root:CreateCheckbox(L.FOR_ME, function() return ns.Settings().forMe end, function()
+    local s = ns.Settings()
+    s.forMe = not s.forMe
+    ns.Planner.Invalidate()
+    MapUI.Refresh()
+  end)
   root:CreateDivider()
   if not IsZoneMap(id) then
     root:CreateTitle("|cff999999" .. L.OPEN_ZONE .. "|r")
@@ -463,6 +494,7 @@ local function Generator(_, root)
     root:CreateTitle("|cffff6666" .. L.NO_FDB .. "|r")
     return
   end
+  local me = ns.Player.Profile()
   for _, kind in ipairs(ns.Data.KINDS) do
     -- triés par nom dans la langue du joueur
     local list = {}
@@ -471,7 +503,7 @@ local function Generator(_, root)
     local sub = root:CreateButton(string.format("%s (%d)", L["KIND_" .. kind], #list))
     if sub.SetScrollMode then sub:SetScrollMode(500) end
     for _, f in ipairs(list) do
-      sub:CreateCheckbox(FarmText(id, f),
+      sub:CreateCheckbox(FarmText(id, f, me),
         function(key) return IsActive(id, key) end,
         function(key) Toggle(id, key) end,
         f.key)
@@ -486,6 +518,7 @@ local function ShowBest(owner)
   if not GameTooltip then return end
   GameTooltip:SetOwner(owner, "ANCHOR_BOTTOMLEFT")
   GameTooltip:AddLine(L.BEST, 1, 0.82, 0)
+  GameTooltip:AddLine(ns.Settings().forMe and ProfileLine() or L.ALL_FARMS, 0.7, 0.7, 0.7)
   if not ns.DB() then
     GameTooltip:AddLine(L.NO_FDB, 1, 0.4, 0.4)
     GameTooltip:Show()
@@ -500,7 +533,9 @@ local function ShowBest(owner)
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine(L["KIND_" .. kind], 0.4, 0.8, 1)
       local l = list[kind] or {}
-      if #l == 0 then GameTooltip:AddLine(L.BEST_NONE, 0.6, 0.6, 0.6) end
+      if #l == 0 then
+        GameTooltip:AddLine((list.missing and list.missing[kind]) and L.NOT_LEARNED or L.BEST_NONE, 0.6, 0.6, 0.6)
+      end
       for i, e in ipairs(l) do
         local left, right = BestLine(i, e)
         GameTooltip:AddDoubleLine(left, right, 1, 1, 1, 1, 0.8, 0.2)

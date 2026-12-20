@@ -165,10 +165,17 @@ function Planner.Zones()
   return out
 end
 
+-- empreinte de ce dont dépend le classement côté personnage
+local function RankSignature()
+  return ns.Settings().forMe and ns.Player.Signature() or "all"
+end
+
 local function RankJob()
   local D = ForeverDB
   local zones = Planner.Zones()
   local faction = UnitFactionGroup("player")
+  -- filtre « pour moi » : seulement ce que le personnage peut récolter, dépecer ou tuer
+  local me = ns.Settings().forMe and ns.Player.Profile()
   rankProgress[1], rankProgress[2] = 0, #zones
   -- 1. toutes les zones et leurs farms ; on demande au serveur les objets inconnus du client
   local scanned, items = {}, {}
@@ -179,7 +186,9 @@ local function RankJob()
       for _, kind in ipairs(RANK_KINDS) do
         for _, f in ipairs(z.farms[kind]) do
           -- mobs ciblés : pas d'élites (le temps par mob compté ne vaut que pour des mobs tués en solo)
-          if not (kind == "mob" and f.elite) then farms[#farms + 1] = f end
+          if not (kind == "mob" and f.elite) and (not me or ns.Player.Can(f, me)) then
+            farms[#farms + 1] = f
+          end
         end
       end
       if #farms > 0 then scanned[#scanned + 1] = { id = zi.id, z = z, farms = farms } end
@@ -236,23 +245,28 @@ local function RankJob()
     for i = #kept, RANK_TOP + 1, -1 do kept[i] = nil end
     list[kind] = kept
   end
+  -- métiers que le personnage n'a pas (avec le filtre)
+  list.missing = {}
+  if me then for _, kind in ipairs({ "herb", "ore", "skin" }) do list.missing[kind] = not me[kind] end end
   return list
 end
 
 -- le classement des meilleures zones (nil tant qu'il n'est pas prêt), et l'avancement (zones lues, total)
 function Planner.Ranking()
-  if ranking and GetTime() - ranking.at > RANK_TTL then ranking.stale = true end
+  if ranking and (GetTime() - ranking.at > RANK_TTL or ranking.sig ~= RankSignature()) then ranking.stale = true end
   return ranking and ranking.list, rankProgress[1], rankProgress[2]
 end
 Planner.RANK_KINDS = RANK_KINDS
 
 -- lance le classement s'il manque ou date ; done() est appelé quand il est prêt
 function Planner.RequestRanking(done)
-  if ranking and not ranking.stale and GetTime() - ranking.at <= RANK_TTL then return end
+  Planner.Ranking() -- met à jour l'état « périmé »
+  if ranking and not ranking.stale then return end
   if Queued("rank") or not ns.DB() then return end
   rankProgress[1], rankProgress[2] = 0, #Planner.Zones()
+  local sig = RankSignature()
   Enqueue({ id = "rank", fn = RankJob, done = function(list)
-    ranking = { at = GetTime(), list = list or {} }
+    ranking = { at = GetTime(), list = list or {}, sig = sig }
     if done then done() end
   end })
 end

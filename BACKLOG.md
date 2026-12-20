@@ -16,7 +16,7 @@ M (une journée), L (plusieurs jours). Les lots déjà faits sont dans `ROADMAP.
 
 | # | Idée | Prio | Taille |
 |---|---|---|---|
-| 5 | **Filtre « pour moi »** : seulement les nœuds que ta compétence permet de récolter et les mobs de ton niveau (± quelques niveaux) | P1 | S |
+| 5 | ~~**Filtre « pour moi »**~~ : fait en v0.6.0 (métiers, compétence, niveau) | — | — |
 | 6 | **Garder le classement d'une session à l'autre** (SavedVariables), recalculé seulement si les prix ou les réglages ont changé : plus d'attente de 20 s à chaque connexion | P2 | S |
 | 7 | Option pour inclure les **élites** dans le top des mobs ciblés (en groupe), avec un temps par kill à part | P3 | S |
 | 8 | **Liquidité** : pénaliser les objets qui se vendent peu (quantités vues à l'hôtel des ventes) | P3 | M |

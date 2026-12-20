@@ -18,6 +18,7 @@ local DEFAULTS = {
   ahCut = 0.05,        -- commission de l'hôtel des ventes
   ruleset = "Normal",  -- type de royaume pour les prix ForeverDB_Full / Umbral (Normal = PvE)
   region = "eu",
+  forMe = true,        -- filtre « pour moi » : métiers et niveau du personnage
   show = true,         -- afficher les routes (interrupteur d'OpenMap ou /frf afficher)
   routes = {},         -- [uiMap] = { farmKey, ... } routes affichées
 }
@@ -96,6 +97,7 @@ local function Help()
   print(string.format(L.HELP_TIMES, s.gatherTime, s.killTime))
   print(string.format(L.HELP_OCC, s.occupancy))
   print(string.format(L.HELP_SKIN, s.mobSkin and "on" or "off"))
+  print(string.format(L.HELP_FILTER, s.forMe and "on" or "off"))
   print(L.HELP_SHOW)
   print(L.HELP_CLEAR)
   print(L.HELP_DETAIL)
@@ -105,7 +107,7 @@ end
 local NUM = { mount = "mount", monture = "mount", loop = "minLoop", boucle = "minLoop", gather = "gatherTime",
   recolte = "gatherTime", kill = "killTime", combat = "killTime", occupancy = "occupancy", occupation = "occupancy",
   stack = "stack", pile = "stack", detour = "detour" }
-local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = "clear" }
+local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = "clear", filtre = "filter" }
 
 SLASH_FARMROUTEFINDER1 = "/frf"
 SlashCmdList.FARMROUTEFINDER = function(msg)
@@ -130,6 +132,10 @@ SlashCmdList.FARMROUTEFINDER = function(msg)
     s.mobSkin = (rest == "on")
     ns.Planner.Invalidate()
     ns.Print(string.format(L.MOB_SKIN, s.mobSkin and L.YES or L.NO))
+  elseif cmd == "filter" then
+    if rest == "on" or rest == "off" then s.forMe = (rest == "on") else s.forMe = not s.forMe end
+    ns.Planner.Invalidate()
+    ns.Print(string.format(L.FOR_ME_STATE, s.forMe and L.YES or L.NO))
   elseif cmd == "show" then
     s.show = not s.show
     ns.Print(s.show and L.SHOWN or L.HIDDEN)

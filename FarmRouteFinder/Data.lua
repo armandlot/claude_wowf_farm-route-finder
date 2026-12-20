@@ -160,6 +160,16 @@ function Data.Zone(D, uiMap, opts)
   for _, kind in ipairs(Data.KINDS) do
     table.sort(z.farms[kind], function(a, b) return a.name < b.name end)
   end
+  -- niveau de la zone : le quart le plus bas des niveaux de ses mobs (sert aux nœuds sans compétence connue)
+  local lv = {}
+  for _, f in ipairs(z.farms.mob) do if f.minLv and f.minLv > 0 then lv[#lv + 1] = f.minLv end end
+  if #lv > 0 then
+    table.sort(lv)
+    z.level = lv[math.max(1, math.floor(#lv / 4))]
+    for _, kind in ipairs({ "herb", "ore" }) do
+      for _, f in ipairs(z.farms[kind]) do if not f.skill or f.skill == 0 then f.zoneLv = z.level end end
+    end
+  end
   if not opts.noCache then zoneCache[ck] = z end
   return z
 end

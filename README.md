@@ -51,6 +51,12 @@ plusieurs farms. Les spawns connus apparaissent en petits points pâles, la bouc
 - **Zone** : la liste porte sur la zone affichée sur la carte, ou sur ta zone actuelle si la carte montre un
   continent. Le sous-menu **Zone** permet d'en choisir une autre (ta zone actuelle en premier, puis par
   continent) : la carte s'y déplace. Naviguer dans la carte change aussi la zone de la liste.
+- **Pour moi** (activé par défaut) : l'addon lit le niveau de ton personnage et ses métiers de récolte
+  (herboristerie, minage, dépeçage, avec leur rang). Le classement ne garde que ce que tu peux faire :
+  nœuds à ta portée (compétence requise ; à défaut, niveau de la zone), peaux de mobs que tu sais dépecer,
+  mobs au plus 2 niveaux au-dessus de toi. Dans la liste d'une zone, ce qui n'est pas à ta portée reste
+  visible, grisé, avec ce qui manque en rouge. Se désactive dans la liste (« Seulement ce que je peux
+  farmer ») ou avec `/frf filtre`. Le classement est refait quand tu montes de niveau ou de compétence.
 - **Meilleures zones du moment** : survole le bouton **Farm** pour voir le top 3 des zones par métier
   (herboristerie, minage, dépeçage) et pour les mobs ciblés (hors élites), en or par heure. Le sous-menu **Meilleures zones** contient la même
   liste : un clic ouvre la zone et trace la route. Le classement est calculé en tâche de fond (une vingtaine
@@ -68,6 +74,7 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 | `/frf recolte 5` / `/frf combat 25` | `gather` / `kill` | secondes passées par nœud / par mob |
 | `/frf occupation 0.5` | `occupancy` | part des points de spawn d'herbe/minerai occupés à un instant donné |
 | `/frf depecage on` | `skin` | ajoute la valeur du dépeçage au farm de mobs |
+| `/frf filtre` | `filter` | filtre « pour moi » : active / désactive (`on`, `off`) |
 | `/frf detail` | | détail des gains (objets, chances, prix et leur source) des routes affichées |
 | `/frf afficher` | `show` | affiche / masque les routes |
 | `/frf effacer` | `clear` | enlève les routes de la carte affichée |

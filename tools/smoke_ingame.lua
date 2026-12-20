@@ -73,6 +73,14 @@ _G.C_Item = {
 }
 _G.GetTime = function() return os.clock() end
 _G.time, _G.date = os.time, os.date
+-- personnage : LEVEL=30 PROFS="Herboristerie:150,Dépeçage:130" (par défaut niveau 60, trois métiers à 300)
+_G.UnitLevel = function() return tonumber(os.getenv("LEVEL") or "60") end
+local profs = {}
+for name, rank in (os.getenv("PROFS") or "Herbalism:300,Mining:300,Skinning:300"):gmatch("([^:,]+):(%d+)") do
+  profs[#profs + 1] = { name, tonumber(rank) }
+end
+_G.GetNumSkillLines = function() return #profs end
+_G.GetSkillLineInfo = function(i) return profs[i][1], false, true, profs[i][2] end
 _G.C_Timer = { After = function(_, fn) fn() end }
 -- Auctionator simulé (AUCTIONATOR=1) : prix = 3 x marchand, âge 2 jours, rappel de mise à jour gardé
 local auctionatorCb
@@ -163,14 +171,17 @@ local function Root(prefix)
   }
 end
 dropdown._gen(dropdown, Root(""))
-print(#checkboxes .. " farms dans la liste")
+print(#checkboxes - 1 .. " farms dans la liste")
+for _, c in ipairs(checkboxes) do if c.text:find("ff5555") then print("   non faisable : " .. c.text); break end end
 
 -- on active les premiers farms de chaque catégorie
 local picked = {}
+local forMe
 for _, c in ipairs(checkboxes) do
-  local kind = c.data:match("^(%a+):")
+  local kind = c.data and c.data:match("^(%a+):")
+  if not kind then forMe = c; kind = "?" end
   picked[kind] = (picked[kind] or 0) + 1
-  if picked[kind] == 1 and #(FarmRouteFinderDB.routes[uiMap] or {}) < howMany then
+  if c.data and picked[kind] == 1 and #(FarmRouteFinderDB.routes[uiMap] or {}) < howMany then
     print("activation : " .. c.data); c.set(c.data)
   end
 end
