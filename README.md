@@ -106,6 +106,7 @@ Les commandes s'écrivent en français ou en anglais, quelle que soit la langue 
 | `/frf options` | `reglages` | page de réglages |
 | `/frf bouton` | `button` | affiche / masque le bouton de la minicarte |
 | `/frf detail` | | détail des gains (objets, chances, prix et leur source) des routes affichées |
+| `/frf fpinfo` | | dates trouvées dans les données de Forever Profiteer (diagnostic de la date des prix) |
 | `/frf afficher` | `show` | affiche / masque les routes |
 | `/frf effacer` | `clear` | enlève les routes de la carte affichée |
 

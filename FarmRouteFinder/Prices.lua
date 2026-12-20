@@ -156,11 +156,64 @@ local function Debounced(changed)
 end
 
 -- Forever Profiteer : il annonce ses nouveaux prix (PRICES_UPDATED) et la fin de tes scans (SCAN_COMPLETE)
+-- Date des prix de Forever Profiteer. Pas d'API publique : on cherche dans ses tables (addon et
+-- SavedVariables « ForeverProfiteer* ») les nombres qui ressemblent à une date Unix récente.
+local STAMP_KEY = { "time", "stamp", "ts", "update", "scan", "generat", "fetch", "refresh", "snapshot", "date", "last", "age" }
+local function LooksLikeStampKey(k)
+  if type(k) ~= "string" then return false end
+  k = k:lower()
+  for _, w in ipairs(STAMP_KEY) do if k:find(w, 1, true) then return true end end
+  return false
+end
+
+-- liste { path, ts, named } triée de la plus récente à la plus ancienne ; parcours borné
+function Prices.FPStamps()
+  local now = time()
+  local lo, hi = 1700000000, now + 86400
+  local out, seen, budget = {}, {}, 20000
+  local function walk(t, path, depth)
+    if seen[t] or depth > 4 then return end
+    seen[t] = true
+    for k, v in next, t do
+      budget = budget - 1
+      if budget <= 0 then return end
+      local tk, tv = type(k), type(v)
+      if tk == "string" or tk == "number" then
+        local p = path .. "." .. tostring(k)
+        if tv == "number" and v >= lo and v <= hi then
+          out[#out + 1] = { path = p, ts = v, named = LooksLikeStampKey(k) }
+        elseif tv == "table" and tk == "string" then
+          walk(v, p, depth + 1)
+        end
+      end
+    end
+  end
+  local roots = {}
+  for name, v in next, _G do
+    if type(name) == "string" and type(v) == "table" and name:find("^ForeverProfiteer") then roots[#roots + 1] = name end
+  end
+  table.sort(roots)
+  for _, name in ipairs(roots) do pcall(walk, _G[name], name, 1) end
+  table.sort(out, function(a, b) return a.ts > b.ts end)
+  return out
+end
+
+local fpDate, fpDateAt
+-- date la plus récente portée par un champ au nom de date (gardée 5 min)
+function Prices.FPDate()
+  if fpDateAt and time() - fpDateAt < 300 then return fpDate end
+  fpDate, fpDateAt = nil, time()
+  for _, e in ipairs(Prices.FPStamps()) do
+    if e.named then fpDate = e.ts; break end
+  end
+  return fpDate
+end
+
 function Prices.HookFP(changed)
   local FP = _G.ForeverProfiteer
   if Prices.fpHooked or type(FP) ~= "table" or type(FP.RegisterMessage) ~= "function" then return false end
   local later = Debounced(changed)
-  local function onUpdate() ns.Settings().fpSync = time(); later() end
+  local function onUpdate() ns.Settings().fpSync = time(); fpDateAt = nil; later() end
   local ok1 = pcall(FP.RegisterMessage, FP, "PRICES_UPDATED", onUpdate)
   local ok2 = pcall(FP.RegisterMessage, FP, "SCAN_COMPLETE", onUpdate)
   Prices.fpHooked = ok1 or ok2
@@ -197,7 +250,9 @@ function Prices.SyncInfo()
     out[#out + 1] = { source = "auctionator", ts = s.auctionatorSync, days = days }
   end
   if type(_G.ForeverProfiteer) == "table" and (s.price == "auto" or s.price == "fp") then
-    out[#out + 1] = { source = "fp", ts = s.fpSync }
+    local ts = Prices.FPDate()
+    if s.fpSync and (not ts or s.fpSync > ts) then ts = s.fpSync end
+    out[#out + 1] = { source = "fp", ts = ts }
   end
   local t = UmbralMarketFallback and UmbralMarketFallback[s.region .. "-" .. (RULESET_SET[s.ruleset] or "pve")]
   if t and (s.price == "auto" or s.price == "umbral") then

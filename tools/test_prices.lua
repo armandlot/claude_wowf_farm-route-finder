@@ -55,6 +55,16 @@ for _, e in ipairs(P.SyncInfo()) do if e.source == "fp" and e.ts == 1000 then ha
 check(hasFP, "date des prix Forever Profiteer dans l'info-bulle")
 check(P.Available().fp, "Forever Profiteer listé dans les sources disponibles")
 
+-- date lue dans les données de Forever Profiteer (SavedVariables), sans événement pendant la session
+_G.time = function() return 1800000000 end
+_G.ForeverProfiteerDB = { global = { prices = { [2447] = 1750000000 }, meta = { lastUpdate = 1799990000 } } }
+local fpts
+for _, e in ipairs(P.SyncInfo()) do if e.source == "fp" then fpts = e.ts end end
+check(fpts == 1799990000, "date FP lue dans ses données (champ lastUpdate)")
+local st = P.FPStamps()
+check(#st == 2 and st[1].named and not st[2].named, "/frf fpinfo : dates trouvées, seul le champ nommé est utilisé")
+_G.ForeverProfiteerDB = nil
+_G.time = function() return 1000 end
 _G.ForeverProfiteer = nil
 P.fpHooked = nil
 check(not P.HookFP(function() end), "sans Forever Profiteer : rien à faire")

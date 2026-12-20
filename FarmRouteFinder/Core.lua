@@ -173,6 +173,13 @@ SlashCmdList.FARMROUTEFINDER = function(msg)
     ns.History.Toggle()
   elseif cmd == "detail" then
     ns.MapUI.PrintDetail()
+  elseif cmd == "fpinfo" then
+    local list = ns.Prices.FPStamps()
+    if #list == 0 then ns.Print(L.FPINFO_NONE) else ns.Print(L.FPINFO_HEAD) end
+    for i = 1, math.min(#list, 15) do
+      local e = list[i]
+      print(string.format("  %s%s = %s", e.named and "|cff00ff00*|r " or "  ", e.path, date("%Y-%m-%d %H:%M", e.ts)))
+    end
   else
     Help()
   end

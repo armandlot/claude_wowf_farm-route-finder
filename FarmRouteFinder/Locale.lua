@@ -114,6 +114,8 @@ local enUS = {
   -- Forever Profiteer
   SYNC_FP = "Forever Profiteer: %s",
   SYNC_FP_LOADED = "prices loaded, update time unknown",
+  FPINFO_NONE = "No date found in Forever Profiteer data.",
+  FPINFO_HEAD = "Dates found in Forever Profiteer data (* = used):",
   -- page de réglages, bouton de la minicarte
   OPEN_OPTIONS = "Settings",
   OPT_SUBTITLE = "Same settings as /frf. Every change recomputes the routes and the ranking.",
@@ -259,6 +261,8 @@ local frFR = {
   -- Forever Profiteer
   SYNC_FP = "Forever Profiteer : %s",
   SYNC_FP_LOADED = "prix chargés, heure de mise à jour inconnue",
+  FPINFO_NONE = "Aucune date trouvée dans les données de Forever Profiteer.",
+  FPINFO_HEAD = "Dates trouvées dans les données de Forever Profiteer (* = utilisée) :",
   -- page de réglages, bouton de la minicarte
   OPEN_OPTIONS = "Réglages",
   OPT_SUBTITLE = "Les mêmes réglages que /frf. Chaque changement recalcule les routes et le classement.",
@@ -403,6 +407,8 @@ local deDE = {
   -- Forever Profiteer
   SYNC_FP = "Forever Profiteer: %s",
   SYNC_FP_LOADED = "Preise geladen, Aktualisierungszeit unbekannt",
+  FPINFO_NONE = "Kein Datum in den Daten von Forever Profiteer gefunden.",
+  FPINFO_HEAD = "In den Daten von Forever Profiteer gefundene Daten (* = verwendet):",
   -- page de réglages, bouton de la minicarte
   OPEN_OPTIONS = "Einstellungen",
   OPT_SUBTITLE = "Dieselben Einstellungen wie /frf. Jede Änderung berechnet Routen und Rangliste neu.",
@@ -547,6 +553,8 @@ local esES = {
   -- Forever Profiteer
   SYNC_FP = "Forever Profiteer: %s",
   SYNC_FP_LOADED = "precios cargados, hora de actualización desconocida",
+  FPINFO_NONE = "No se encontró ninguna fecha en los datos de Forever Profiteer.",
+  FPINFO_HEAD = "Fechas encontradas en los datos de Forever Profiteer (* = usada):",
   -- page de réglages, bouton de la minicarte
   OPEN_OPTIONS = "Ajustes",
   OPT_SUBTITLE = "Los mismos ajustes que /frf. Cada cambio recalcula las rutas y la clasificación.",
@@ -691,6 +699,8 @@ local itIT = {
   -- Forever Profiteer
   SYNC_FP = "Forever Profiteer: %s",
   SYNC_FP_LOADED = "prezzi caricati, ora di aggiornamento sconosciuta",
+  FPINFO_NONE = "Nessuna data trovata nei dati di Forever Profiteer.",
+  FPINFO_HEAD = "Date trovate nei dati di Forever Profiteer (* = usata):",
   -- page de réglages, bouton de la minicarte
   OPEN_OPTIONS = "Impostazioni",
   OPT_SUBTITLE = "Le stesse impostazioni di /frf. Ogni modifica ricalcola i percorsi e la classifica.",
@@ -835,6 +845,8 @@ local ptBR = {
   -- Forever Profiteer
   SYNC_FP = "Forever Profiteer: %s",
   SYNC_FP_LOADED = "preços carregados, hora da atualização desconhecida",
+  FPINFO_NONE = "Nenhuma data encontrada nos dados do Forever Profiteer.",
+  FPINFO_HEAD = "Datas encontradas nos dados do Forever Profiteer (* = usada):",
   -- page de réglages, bouton de la minicarte
   OPEN_OPTIONS = "Configurações",
   OPT_SUBTITLE = "As mesmas configurações de /frf. Cada mudança recalcula as rotas e a classificação.",
@@ -979,6 +991,8 @@ local ruRU = {
   -- Forever Profiteer
   SYNC_FP = "Forever Profiteer: %s",
   SYNC_FP_LOADED = "цены загружены, время обновления неизвестно",
+  FPINFO_NONE = "В данных Forever Profiteer дата не найдена.",
+  FPINFO_HEAD = "Даты в данных Forever Profiteer (* = используется):",
   -- page de réglages, bouton de la minicarte
   OPEN_OPTIONS = "Настройки",
   OPT_SUBTITLE = "Те же настройки, что и /frf. Каждое изменение пересчитывает маршруты и рейтинг.",
