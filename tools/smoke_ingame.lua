@@ -28,13 +28,29 @@ local function Stub(name)
 end
 
 local frames = {}
-_G.CreateFrame = function(kind, name, parent, template) local f = Stub(kind); frames[#frames + 1] = f; return f end
+DOTS = {}
+_G.CreateFrame = function(kind, name, parent, template)
+  local f = Stub(kind); frames[#frames + 1] = f
+  if kind == "Frame" and parent and rawget(parent, "_name") == "Frame" then DOTS[#DOTS + 1] = f end
+  return f
+end
 _G.MenuUtil = {}
 _G.Enum = { UIMapType = { Zone = 3 } }
 _G.C_Map = { GetMapInfo = function(id) return { mapType = 3, name = "Carte " .. id } end }
 _G.C_AddOns = { LoadAddOn = function(n)
   if n == "ForeverDB" then
     local D = dofile("tools/fdb_load.lua")(dir); _G.ForeverDB = D; return true
+  end
+  if n == "ForeverDB_Locales" then
+    -- seuls les textes de la langue du client sont gardés, comme en jeu
+    local env = { GetLocale = _G.GetLocale, setmetatable = setmetatable }
+    local folder = dir .. "/ForeverDB_Locales"
+    for line in io.lines(folder .. "/ForeverDB_Locales.toc") do
+      local f = line:match("^([%w_]+%.lua)%s*$")
+      if f then local c = assert(loadfile(folder .. "/" .. f)); setfenv(c, env); c() end
+    end
+    _G.ForeverDBLocale = env.ForeverDBLocale
+    return true
   end
   return false, "MISSING"
 end }
@@ -51,7 +67,16 @@ _G.C_Item = {
 }
 _G.GetTime = function() return os.clock() end
 _G.UnitFactionGroup = function() return "Horde" end
-_G.GetLocale = function() return "frFR" end
+_G.GetLocale = function() return os.getenv("LOCALE") or "frFR" end
+-- info-bulle : on garde les lignes ajoutées
+TIP = {}
+_G.GameTooltip = {
+  SetOwner = function() TIP = {} end,
+  AddLine = function(_, t) TIP[#TIP + 1] = t end,
+  AddDoubleLine = function(_, a, b) TIP[#TIP + 1] = a .. "  " .. b end,
+  Show = function() end, Hide = function() end,
+}
+_G.ITEM_QUALITY_COLORS = {}
 _G.GetCoinTextureString = function(c) return string.format("%dpo%02dpa%02dpc", math.floor(c / 10000), math.floor(c / 100) % 100, c % 100) end
 local clock = 0
 _G.debugprofilestop = function() return os.clock() * 1000 end
@@ -143,6 +168,18 @@ if omToggle then
   omToggle.set(false); assert(FarmRouteFinderDB.show == false)
   omToggle.set(true); assert(FarmRouteFinderDB.show == true)
 end
+-- survol d'un arrêt de la boucle et d'un point de spawn
+local stop, spawn
+for _, d in ipairs(DOTS) do
+  local t = rawget(d, "tip")
+  if t and t.stop and not stop then stop = d end
+  if t and not t.stop and not spawn then spawn = d end
+end
+assert(stop and spawn, "points sans info-bulle")
+stop._scripts.OnEnter(stop)
+print("info-bulle d'un arrêt :"); for _, l in ipairs(TIP) do print("   | " .. l) end
+spawn._scripts.OnEnter(spawn)
+print("info-bulle d'un spawn :"); for _, l in ipairs(TIP) do print("   | " .. l) end
 ns.MapUI.PrintDetail()
 SlashCmdList.FARMROUTEFINDER("boucle 8")
 SlashCmdList.FARMROUTEFINDER("")

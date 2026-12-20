@@ -94,7 +94,7 @@ runner:SetScript("OnUpdate", function(self)
     if ok and res == "wait" and coroutine.status(running.co) ~= "dead" then
       return -- on attend le serveur : on reprend à l'image suivante
     elseif not ok then
-      ns.Print("erreur de calcul : " .. tostring(res))
+      ns.Print(string.format(ns.L.CALC_ERROR, tostring(res)))
       running = nil
     elseif coroutine.status(running.co) == "dead" then
       results[running.uiMap .. "|" .. running.farmKey] = res or false

@@ -3,7 +3,7 @@ local _, ns = ...
 local MapUI = {}
 ns.MapUI = MapUI
 
-local LABEL = { herb = "Herboristerie", ore = "Minage", skin = "Dépeçage", mob = "Mobs ciblés" }
+local L = ns.L
 local COLORS = {
   { 1.00, 0.80, 0.20 }, { 0.30, 0.80, 1.00 }, { 1.00, 0.40, 0.40 },
   { 0.50, 1.00, 0.40 }, { 0.90, 0.50, 1.00 }, { 1.00, 1.00, 1.00 },
@@ -104,12 +104,55 @@ local function Line()
   return l
 end
 
+-- info-bulle d'un point : ce qu'on doit trouver là, ce que ça rapporte, le butin possible
+local function ShowTip(self)
+  local t = self.tip
+  if not t or not GameTooltip then return end
+  local f, r, c = t.farm, t.r, t.color
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+  GameTooltip:AddLine(L["KIND_" .. f.kind], c[1], c[2], c[3])
+  local name = ns.LocalName(f)
+  if f.minLv then name = name .. " (" .. string.format(L.LEVEL, f.minLv, f.maxLv or f.minLv) .. (f.elite and L.ELITE or "") .. ")" end
+  local fmt = (f.kind == "herb" or f.kind == "ore") and L.TT_GATHER or (f.kind == "skin" and L.TT_SKIN or L.TT_KILL)
+  GameTooltip:AddLine(string.format(fmt, name), 1, 1, 1)
+  if t.stop then
+    GameTooltip:AddLine(string.format(L.TT_STOP, t.stop, t.total), 0.8, 0.8, 0.8)
+    if (t.n or 1) > 1 then GameTooltip:AddLine(string.format(L.TT_MERGED, t.n), 0.8, 0.8, 0.8) end
+  else
+    GameTooltip:AddLine(L.TT_SPAWN, 0.6, 0.6, 0.6)
+  end
+  GameTooltip:AddLine(string.format(L.TT_VALUE, ns.Money(r.perVisit * (t.n or 1))), 1, 0.82, 0)
+  local shown = 0
+  for _, d in ipairs(r.detail or {}) do
+    if shown >= 6 then break end
+    if d.chance >= 0.01 then
+      if shown == 0 then GameTooltip:AddLine(" "); GameTooltip:AddLine(L.TT_LOOT) end
+      local q = C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(d.item)
+      local qc = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+      local left = string.format("%s (%.0f%%)", ns.ItemName(d.item), d.chance * 100)
+      GameTooltip:AddDoubleLine(left, ns.Money(d.unit), qc and qc.r or 1, qc and qc.g or 1, qc and qc.b or 1, 1, 1, 1)
+      shown = shown + 1
+    end
+  end
+  GameTooltip:Show()
+end
+
+local function HideTip() if GameTooltip then GameTooltip:Hide() end end
+
+-- un point de la carte : un petit cadre (pour le survol de la souris) avec sa pastille
 local function Dot()
   usedDots = usedDots + 1
   local d = dotPool[usedDots]
   if not d then
-    d = overlay:CreateTexture(nil, "OVERLAY", nil, 2)
-    d:SetTexture("Interface\\COMMON\\Indicator-Gray")
+    d = CreateFrame("Frame", nil, overlay)
+    d.tex = d:CreateTexture(nil, "OVERLAY", nil, 2)
+    d.tex:SetAllPoints(d)
+    d.tex:SetTexture("Interface\\COMMON\\Indicator-Gray")
+    -- seul le survol est capté : les clics passent à la carte
+    if d.SetMouseMotionEnabled then d:SetMouseMotionEnabled(true) else d:EnableMouse(true) end
+    if d.SetMouseClickEnabled then d:SetMouseClickEnabled(false) end
+    d:SetScript("OnEnter", ShowTip)
+    d:SetScript("OnLeave", HideTip)
     dotPool[usedDots] = d
   end
   d:Show()
@@ -145,9 +188,11 @@ local function Draw()
           local x, y = Place(id, p.x, p.y)
           if x then
             local d = Dot()
-            d:SetSize(6 / scale, 6 / scale)
-            d:SetVertexColor(c[1], c[2], c[3], 0.35)
+            d:SetSize(7 / scale, 7 / scale)
+            d.tex:SetVertexColor(c[1], c[2], c[3], 0.35)
+            d:ClearAllPoints()
             d:SetPoint("CENTER", overlay, "TOPLEFT", x * w, -y * h)
+            d.tip = { farm = r.farm, r = r, color = c }
           end
         end
         -- la boucle
@@ -167,9 +212,12 @@ local function Draw()
           end
           if a then
             local d = Dot()
-            d:SetSize(11 / scale, 11 / scale)
-            d:SetVertexColor(c[1], c[2], c[3], 1)
+            d:SetSize(12 / scale, 12 / scale)
+            d.tex:SetVertexColor(c[1], c[2], c[3], 1)
+            d:ClearAllPoints()
             d:SetPoint("CENTER", overlay, "TOPLEFT", a[1], a[2])
+            d:SetFrameLevel(overlay:GetFrameLevel() + 2) -- les arrêts de la boucle passent devant les spawns
+            d.tip = { farm = r.farm, r = r, color = c, stop = k, total = #pts, n = pts[k].n }
           end
         end
       end
@@ -191,18 +239,17 @@ local function UpdateInfo()
     local name = f and ns.LocalName(f) or key
     local r = ns.Planner.Result(id, key)
     local txt
-    if r == nil then txt = "calcul en cours..."
-    elseif r == false then txt = "aucun point connu"
+    if r == nil then txt = L.COMPUTING
+    elseif r == false then txt = L.NO_POINTS
     else
-      txt = string.format("%d arrêts, %.1f min/boucle, ≈ %s/h%s", #r.points, r.time / 60, ns.Money(r.rate),
-        r.short and " (zone trop petite pour la durée mini)" or "")
+      txt = string.format(L.SUMMARY, #r.points, r.time / 60, ns.Money(r.rate)) .. (r.short and L.TOO_SMALL or "")
     end
-    lines[#lines + 1] = string.format("|c%s■|r %s : %s", hex, name, txt)
+    lines[#lines + 1] = string.format("|c%s■|r %s — %s", hex, name, txt)
   end
   -- conditions d'Umbral Market : l'attribution est affichée dès que ses prix peuvent servir
   local s = ns.Settings()
   if #lines > 0 and UmbralMarketFallback and (s.price == "auto" or s.price == "umbral") then
-    lines[#lines + 1] = "|cff999999Prix de secours : Data by Umbral Market|r"
+    lines[#lines + 1] = "|cff999999" .. L.UMBRAL .. "|r"
   end
   info:SetText(table.concat(lines, "\n"))
 end
@@ -233,13 +280,12 @@ function MapUI.PrintDetail()
   for _, key in ipairs(Active(id)) do
     local r = ns.Planner.Result(id, key)
     if r then
-      ns.Print(string.format("%s : %s par visite, boucle de %.0f yards en %.1f min, réapparition %ds", ns.LocalName(r.farm),
-        ns.Money(r.perVisit), r.length, r.time / 60, r.opts.respawn))
+      ns.Print(string.format(L.DETAIL_HEADER, ns.LocalName(r.farm), ns.Money(r.perVisit), r.length, r.time / 60,
+        r.opts.respawn))
       for k, d in ipairs(r.detail) do
         if k > 8 then break end
         local _, src = ns.Prices.Get(d.item)
-        local name = ((C_Item and C_Item.GetItemNameByID) and C_Item.GetItemNameByID(d.item)) or ("objet " .. d.item)
-        print(string.format("   %s : %.1f %% x %.1f à %s (%s)", name, d.chance * 100, d.qty, ns.Money(d.unit), src or "?"))
+        print(string.format(L.DETAIL_LINE, ns.ItemName(d.item), d.chance * 100, d.qty, ns.Money(d.unit), src or "?"))
         if src == "umbral" then umbral = true end
       end
     end
@@ -252,7 +298,7 @@ end
 local function FarmText(id, f)
   local s = ns.LocalName(f) .. " |cff999999(" .. f.count .. ")|r"
   if f.minLv then
-    s = s .. string.format(" |cff999999niv %d-%d%s|r", f.minLv, f.maxLv or f.minLv, f.elite and " élite" or "")
+    s = s .. " |cff999999" .. string.format(L.LEVEL, f.minLv, f.maxLv or f.minLv) .. (f.elite and L.ELITE or "") .. "|r"
   end
   local r = ns.Planner.Result(id, f.key)
   if r then s = s .. "  |cffffcc33≈ " .. ns.Money(r.rate) .. "/h|r" end
@@ -263,19 +309,22 @@ local function Generator(_, root)
   local id = ZoneID()
   root:CreateTitle("Farm Route Finder")
   if not IsZoneMap(id) then
-    root:CreateTitle("|cff999999Ouvre la carte d'une zone|r")
+    root:CreateTitle("|cff999999" .. L.OPEN_ZONE .. "|r")
     return
   end
   local mi = C_Map.GetMapInfo(id)
   root:CreateTitle("|cffffffff" .. ((mi and mi.name) or "") .. "|r")
   local z = ns.Planner.Zone(id)
   if not z then
-    root:CreateTitle("|cffff6666ForeverDB n'est pas installé|r")
+    root:CreateTitle("|cffff6666" .. L.NO_FDB .. "|r")
     return
   end
   for _, kind in ipairs(ns.Data.KINDS) do
-    local list = z.farms[kind]
-    local sub = root:CreateButton(string.format("%s (%d)", LABEL[kind], #list))
+    -- triés par nom dans la langue du joueur
+    local list = {}
+    for i, f in ipairs(z.farms[kind]) do list[i] = f end
+    table.sort(list, function(a, b) return ns.LocalName(a) < ns.LocalName(b) end)
+    local sub = root:CreateButton(string.format("%s (%d)", L["KIND_" .. kind], #list))
     if sub.SetScrollMode then sub:SetScrollMode(500) end
     for _, f in ipairs(list) do
       sub:CreateCheckbox(FarmText(id, f),
@@ -285,7 +334,7 @@ local function Generator(_, root)
     end
   end
   root:CreateDivider()
-  root:CreateButton("Effacer les routes de cette carte", function() MapUI.ClearCurrent() end)
+  root:CreateButton(L.CLEAR, function() MapUI.ClearCurrent() end)
 end
 
 -- ouvre la liste des farms sous la souris (bouton d'OpenMap, clic droit)
@@ -301,13 +350,13 @@ local function HookOpenMap()
   if o.RegisterMenuToggle then
     pcall(o.RegisterMenuToggle, "FarmRouteFinder", {
       id = "routes",
-      label = "Routes de farm",
+      label = L.OM_LABEL,
       icon = "Interface\\Icons\\INV_Misc_Map_01",
       section = "Farm Route Finder",
       get = function() return ns.Settings().show end,
       set = function(on) ns.Settings().show = on and true or false; MapUI.Refresh() end,
       onRightClick = MapUI.OpenMenu,
-      rightClickTip = "choisir les farms de la région",
+      rightClickTip = L.OM_RIGHT,
     })
   end
   if o.RegisterCallback then
@@ -331,11 +380,11 @@ function MapUI.Init()
     dropdown:SetPoint("TOPRIGHT", WorldMapFrame.ScrollContainer, "TOPRIGHT", -80, -6)
     dropdown:SetWidth(150)
     dropdown:SetFrameStrata("HIGH")
-    dropdown:SetDefaultText("Farm")
+    dropdown:SetDefaultText(L.DROPDOWN)
     dropdown:SetupMenu(Generator)
-    if dropdown.SetSelectionTranslator then dropdown:SetSelectionTranslator(function() return "Farm" end) end
+    if dropdown.SetSelectionTranslator then dropdown:SetSelectionTranslator(function() return L.DROPDOWN end) end
   else
-    ns.Print("l'interface de menus moderne (MenuUtil) est absente : liste déroulante indisponible.")
+    ns.Print(L.NO_MENU)
   end
 
   info = WorldMapFrame.ScrollContainer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

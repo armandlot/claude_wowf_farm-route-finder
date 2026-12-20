@@ -12,6 +12,15 @@ Coche un farm : l'addon trace **la boucle qui rapporte le plus d'or par heure**,
 6 minutes (réglable), pour ne pas dépasser ~10 changements de couche (layer) par heure. Tu peux cocher
 plusieurs farms : les routes se **superposent**, chacune dans sa couleur, avec leurs estimations sous la liste.
 
+**Survole un point** de la carte pour voir ce qu'il faut trouver à cet endroit : l'herbe, le filon ou le mob
+(avec son niveau), le numéro de l'arrêt dans la boucle, le gain attendu et le butin possible avec ses
+chances et ses prix.
+
+**Langues :** l'interface suit la langue du client. Elle est traduite en anglais, français, allemand,
+espagnol, italien, portugais (Brésil) et russe ; les autres langues s'affichent en anglais. Les noms des
+herbes, minerais et mobs viennent de ForeverDB_Locales, livré avec ForeverDB. Les noms des objets et des
+zones viennent du jeu.
+
 ## Installation
 
 1. Installe **ForeverDB** (CurseForge, projet `forever-db`). C'est la base de données qui fournit les
@@ -39,19 +48,21 @@ de WoW Forever :
 Ouvre la carte d'une zone, puis clique sur **Farm** en haut à droite, choisis une catégorie et coche un ou
 plusieurs farms. Les spawns connus apparaissent en petits points pâles, la boucle en trait plein.
 
-| Commande | Effet |
-|---|---|
-| `/frf` | aide et réglages actuels |
-| `/frf monture 60` | bonus de vitesse de la monture en % (0 = à pied, 60, 100) |
-| `/frf boucle 6` | durée minimale d'une boucle, en minutes |
-| `/frf prix auto` | source des prix : `auto`, `tsm`, `auctionator`, `umbral`, `fdb`, `vendor` |
-| `/frf tsm DBMarket` | source de prix TSM (toute chaîne de prix TSM valide) |
-| `/frf recolte 5` / `/frf combat 25` | secondes passées par nœud / par mob |
-| `/frf occupation 0.5` | part des points de spawn d'herbe/minerai occupés à un instant donné |
-| `/frf depecage on` | ajoute la valeur du dépeçage au farm de mobs |
-| `/frf detail` | détail des gains (objets, chances, prix et leur source) des routes affichées |
-| `/frf afficher` | affiche / masque les routes |
-| `/frf effacer` | enlève les routes de la carte affichée |
+Les commandes s'écrivent en français ou en anglais, quelle que soit la langue du client.
+
+| Commande | En anglais | Effet |
+|---|---|---|
+| `/frf` | | aide et réglages actuels |
+| `/frf monture 60` | `mount` | bonus de vitesse de la monture en % (0 = à pied, 60, 100) |
+| `/frf boucle 6` | `loop` | durée minimale d'une boucle, en minutes |
+| `/frf prix auto` | `price` | source des prix : `auto`, `tsm`, `auctionator`, `umbral`, `fdb`, `vendor` |
+| `/frf tsm DBMarket` | | source de prix TSM (toute chaîne de prix TSM valide) |
+| `/frf recolte 5` / `/frf combat 25` | `gather` / `kill` | secondes passées par nœud / par mob |
+| `/frf occupation 0.5` | `occupancy` | part des points de spawn d'herbe/minerai occupés à un instant donné |
+| `/frf depecage on` | `skin` | ajoute la valeur du dépeçage au farm de mobs |
+| `/frf detail` | | détail des gains (objets, chances, prix et leur source) des routes affichées |
+| `/frf afficher` | `show` | affiche / masque les routes |
+| `/frf effacer` | `clear` | enlève les routes de la carte affichée |
 
 ## D'où viennent les données
 
@@ -118,7 +129,11 @@ lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
 ```
 
 ```bash
-OPENMAP=1 lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+OPENMAP=1 LOCALE=deDE lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+```
+
+```bash
+lua5.1 tools/test_locale.lua
 ```
 
 ```bash

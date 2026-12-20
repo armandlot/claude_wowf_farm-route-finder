@@ -48,7 +48,7 @@ function ns.DB()
   local load = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
   local ok, reason = load("ForeverDB")
   if not ok then
-    ns.Print("ForeverDB est introuvable (" .. tostring(reason) .. "). Installe l'addon ForeverDB (CurseForge).")
+    ns.Print(string.format(ns.L.FDB_MISSING, tostring(reason)))
     return nil
   end
   local okLoc = load("ForeverDB_Locales")
@@ -56,9 +56,14 @@ function ns.DB()
   return ForeverDB
 end
 
--- nom traduit d'un objet / PNJ si ForeverDB_Locales est installé
+-- textes de ForeverDB_Locales pour la langue du client (enGB = anglais : pas de table)
+local function Loc()
+  return ns.hasLocales and ForeverDBLocale.loc and ForeverDBLocale.loc[ns.locale]
+end
+
+-- nom d'un farm (objet de récolte ou PNJ) dans la langue du joueur
 function ns.LocalName(farm)
-  local loc = ns.hasLocales and ForeverDBLocale.loc and ForeverDBLocale.loc[GetLocale()]
+  local loc = Loc()
   if loc then
     local t = (farm.kind == "herb" or farm.kind == "ore") and loc.obj or loc.npc
     local n = t and t[farm.ids[1]]
@@ -67,51 +72,68 @@ function ns.LocalName(farm)
   return farm.name
 end
 
+-- nom d'un objet dans la langue du joueur : le client d'abord, puis ForeverDB_Locales, puis l'anglais
+function ns.ItemName(item)
+  local n = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(item)
+  if n then return n end
+  if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(item) end
+  local loc = Loc()
+  n = loc and loc.item and loc.item[item]
+  if n then return n end
+  local r = ForeverDB and ForeverDB.item and ForeverDB.item[item]
+  return (r and r[1]) or string.format(ns.L.ITEM_N, item)
+end
+
 function ns.Settings() return FarmRouteFinderDB end
 
 local function Help()
-  local s = ns.Settings()
-  ns.Print("ouvre la carte d'une zone et utilise la liste « Farm » en haut à droite.")
-  print(string.format("  /frf monture %d   - bonus de vitesse en %% (0, 60, 100)", s.mount))
-  print(string.format("  /frf boucle %g    - durée minimale d'une boucle en minutes", s.minLoop))
-  print(string.format("  /frf prix %s      - source : auto, tsm, auctionator, umbral, fdb, vendor", s.price))
-  print(string.format("  /frf tsm %s  - source de prix TSM", s.tsmSource))
-  print(string.format("  /frf recolte %d / combat %d - secondes par nœud / par mob", s.gatherTime, s.killTime))
-  print(string.format("  /frf occupation %g - part des spawns d'herbe/minerai occupés", s.occupancy))
-  print(string.format("  /frf depecage %s  - compter le dépeçage dans le farm de mobs", s.mobSkin and "on" or "off"))
-  print("  /frf afficher     - affiche / masque les routes")
-  print("  /frf effacer      - enlève les routes de la carte affichée")
-  print("  /frf detail       - détail des gains de chaque route affichée")
+  local s, L = ns.Settings(), ns.L
+  ns.Print(L.HELP_INTRO)
+  print(string.format(L.HELP_MOUNT, s.mount))
+  print(string.format(L.HELP_LOOP, s.minLoop))
+  print(string.format(L.HELP_PRICE, s.price))
+  print(string.format(L.HELP_TSM, s.tsmSource))
+  print(string.format(L.HELP_TIMES, s.gatherTime, s.killTime))
+  print(string.format(L.HELP_OCC, s.occupancy))
+  print(string.format(L.HELP_SKIN, s.mobSkin and "on" or "off"))
+  print(L.HELP_SHOW)
+  print(L.HELP_CLEAR)
+  print(L.HELP_DETAIL)
 end
 
-local NUM = { monture = "mount", boucle = "minLoop", recolte = "gatherTime", combat = "killTime", occupation = "occupancy",
-  pile = "stack", detour = "detour" }
+-- les commandes s'écrivent en anglais ou en français, quelle que soit la langue du client
+local NUM = { mount = "mount", monture = "mount", loop = "minLoop", boucle = "minLoop", gather = "gatherTime",
+  recolte = "gatherTime", kill = "killTime", combat = "killTime", occupancy = "occupancy", occupation = "occupancy",
+  stack = "stack", pile = "stack", detour = "detour" }
+local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = "clear" }
 
 SLASH_FARMROUTEFINDER1 = "/frf"
 SlashCmdList.FARMROUTEFINDER = function(msg)
   local s = ns.Settings()
   local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
   cmd = (cmd or ""):lower()
+  cmd = ALIAS[cmd] or cmd
+  local L = ns.L
   if NUM[cmd] and tonumber(rest) then
     s[NUM[cmd]] = tonumber(rest)
-    ns.Print(cmd .. " = " .. rest)
+    ns.Print(string.format(L.SET, cmd, rest))
     ns.Planner.Invalidate()
-  elseif cmd == "prix" and rest ~= "" then
+  elseif cmd == "price" and rest ~= "" then
     s.price = rest:lower()
     ns.Prices.Reset(); ns.Planner.Invalidate()
-    ns.Print("source de prix : " .. s.price)
+    ns.Print(string.format(L.PRICE_SOURCE, s.price))
   elseif cmd == "tsm" and rest ~= "" then
     s.tsmSource = rest
     ns.Prices.Reset(); ns.Planner.Invalidate()
-    ns.Print("source TSM : " .. rest)
-  elseif cmd == "depecage" then
+    ns.Print(string.format(L.TSM_SOURCE, rest))
+  elseif cmd == "skin" then
     s.mobSkin = (rest == "on")
     ns.Planner.Invalidate()
-    ns.Print("dépeçage dans le farm de mobs : " .. (s.mobSkin and "oui" or "non"))
-  elseif cmd == "afficher" then
+    ns.Print(string.format(L.MOB_SKIN, s.mobSkin and L.YES or L.NO))
+  elseif cmd == "show" then
     s.show = not s.show
-    ns.Print("routes " .. (s.show and "affichées" or "masquées"))
-  elseif cmd == "effacer" then
+    ns.Print(s.show and L.SHOWN or L.HIDDEN)
+  elseif cmd == "clear" then
     ns.MapUI.ClearCurrent()
   elseif cmd == "detail" then
     ns.MapUI.PrintDetail()
