@@ -44,6 +44,7 @@ vraies données ForeverDB. La recette en jeu est l'idée n°1 du backlog.
 | v0.8.0 | Filtre « pour moi », sessions de farm et historique, minicarte |
 | v0.9.0 | Forever Profiteer comme source de prix |
 | v0.10.0 | Page de réglages (Options > AddOns) et bouton sur la minicarte |
+| v0.10.1 | Correctif : plus d'erreur Lua en donjon (valeurs secrètes du jeu ignorées) |
 
 La suite (étape 2, minicarte, temps réels, publication...) est dans **`BACKLOG.md`**.
 
