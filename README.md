@@ -1,0 +1,101 @@
+# Farm Route Finder (POC) — WoW Forever
+
+Addon pour **World of Warcraft: Forever** (Interface 16001). Sur la carte d'une zone, une liste déroulante
+**« Farm »** propose tous les farms possibles de la zone :
+
+- **Herboristerie**
+- **Minage**
+- **Dépeçage**
+- **Mobs ciblés** (or ramassé + butin, à partir des tables de loot)
+
+Coche un farm : l'addon trace **la boucle qui rapporte le plus d'or par heure**, d'une durée d'au moins
+6 minutes (réglable), pour ne pas dépasser ~10 changements de couche (layer) par heure. Tu peux cocher
+plusieurs farms : les routes se **superposent**, chacune dans sa couleur, avec leurs estimations sous la liste.
+
+## Installation
+
+1. Installe **ForeverDB** (CurseForge, projet `forever-db`). C'est la base de données qui fournit les
+   points de récolte, les spawns, le dépeçage et les tables de loot de WoW Forever. L'addon la charge
+   seulement à l'ouverture de la liste (elle pèse ~60 Mo en mémoire).
+2. Copie le dossier `FarmRouteFinder/` dans le dossier `Interface/AddOns` de ton client WoW Forever.
+3. Optionnel, pour les prix : **TradeSkillMaster** (avec l'appli TSM) et/ou **Auctionator**.
+
+## Utilisation
+
+Ouvre la carte d'une zone, puis clique sur **Farm** en haut à droite, choisis une catégorie et coche un ou
+plusieurs farms. Les spawns connus apparaissent en petits points pâles, la boucle en trait plein.
+
+| Commande | Effet |
+|---|---|
+| `/frf` | aide et réglages actuels |
+| `/frf monture 60` | bonus de vitesse de la monture en % (0 = à pied, 60, 100) |
+| `/frf boucle 6` | durée minimale d'une boucle, en minutes |
+| `/frf prix auto` | source des prix : `auto`, `tsm`, `auctionator`, `umbral`, `fdb`, `vendor` |
+| `/frf tsm DBMarket` | source de prix TSM (toute chaîne de prix TSM valide) |
+| `/frf recolte 5` / `/frf combat 25` | secondes passées par nœud / par mob |
+| `/frf occupation 0.5` | part des points de spawn d'herbe/minerai occupés à un instant donné |
+| `/frf depecage on` | ajoute la valeur du dépeçage au farm de mobs |
+| `/frf detail` | détail des gains (objets, chances, prix et leur source) des routes affichées |
+| `/frf effacer` | enlève les routes de la carte affichée |
+
+## D'où viennent les données
+
+| Besoin | Source | Comment |
+|---|---|---|
+| Points de récolte, spawns des mobs, dépeçage, or par mob, tables de loot, temps de réapparition, contours des zones | [ForeverDB](https://github.com/foreverfraddons/forever-db) (GPL-3.0) : données du client Forever, QuestieDB (Forever), VMaNGOS/cMaNGOS et relevés de joueurs sur Forever | lue **en jeu**, rien n'est copié dans cet addon |
+| Prix HV | TSM (`TSM_API`), puis Auctionator (`Auctionator.API.v1`) | API publiques des deux addons |
+| Prix de secours | [Umbral Market](https://umbralmarket.com/forever) (EU, royaumes PvE) | fichier `Prices_Umbral.lua` rempli par `tools/fetch_umbral_prices.sh` ; « Data by Umbral Market » est affiché comme l'exigent leurs conditions |
+| Prix de secours n°2 | relevés HV de ForeverDB_Full | seulement si ForeverDB_Full est déjà chargé |
+| Plancher | prix de vente au marchand | API du jeu, sinon ForeverDB |
+
+Le prix retenu est `max(prix HV − 5 % de commission, prix marchand)`.
+
+## Règles de Blizzard
+
+L'addon respecte les règles des addons : il ne fait **qu'afficher** des informations. Il n'automatise aucune
+action (déplacement, ciblage, récolte), ne contacte pas internet (c'est impossible en jeu), n'est pas payant
+et son code n'est pas obscurci. Les données externes viennent de bases ouvertes. Wowhead n'est pas aspiré :
+leurs conditions l'interdisent.
+
+## Comment la boucle est choisie
+
+1. Chaque spawn vaut sa **valeur attendue**. Pour la récolte : chance × quantité × prix de chaque objet du
+   nœud, × part des spawns occupés. Pour un mob : or moyen + Σ chance de drop × prix (+ dépeçage si activé).
+2. Les spawns à moins de 30 yards sont fusionnés.
+3. Autour des coins les plus riches, on essaie des groupes de points de taille croissante. Chaque tournée
+   est construite par enveloppe convexe et insertion la moins chère, puis le 2-opt retire les croisements :
+   la boucle est donc simple.
+4. On retire les points dont le détour coûte plus qu'il ne rapporte, tant que la boucle dure au moins la
+   durée minimale.
+5. Calcul : `durée = distance × 1,25 / vitesse + temps par point`. Un point ne rapporte sa valeur entière
+   que si la boucle dure au moins son temps de réapparition (relevé ForeverDB pour les mobs, 5 min sinon).
+6. On garde la boucle qui maximise l'or par heure.
+
+Les distances sont **à vol d'oiseau** (étape 1). Voir `ROADMAP.md` pour l'étape 2 (relief et eau).
+
+## Développement (hors jeu)
+
+Il faut Lua 5.1 et une copie de [forever-db](https://github.com/foreverfraddons/forever-db) (clone git).
+
+```bash
+lua5.1 tools/test_route.lua
+```
+
+```bash
+lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+```
+
+```bash
+lua5.1 tools/simulate.lua <chemin/forever-db> 1412
+```
+
+```bash
+lua5.1 tools/simulate.lua <chemin/forever-db> 1412 herb Peacebloom Horde route.svg
+```
+
+- `test_route.lua` : tests du moteur de route (boucle sans croisement, durée minimale, choix de l'amas
+  riche, etc.).
+- `smoke_ingame.lua` : charge tout l'addon avec une API WoW simulée et les vraies données, ouvre la liste,
+  active des routes et fait tourner le calcul.
+- `simulate.lua` : liste les farms d'une carte (`uiMap`), ou calcule une boucle et l'exporte en SVG.
+  Hors jeu, les prix sont approximés (prix marchand × 4).

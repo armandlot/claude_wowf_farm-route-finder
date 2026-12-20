@@ -1,0 +1,120 @@
+-- Test de fumée : charge tout l'addon avec une API WoW simulée et les vraies données ForeverDB,
+-- active une route sur une carte, fait tourner le calcul en tâche de fond et le dessin.
+-- Usage : lua5.1 tools/smoke_ingame.lua <dossier forever-db> [uiMap] [nombre de farms à activer]
+local dir, uiMap, howMany = arg[1], tonumber(arg[2] or "1412"), tonumber(arg[3] or "3")
+
+-- objet "frame" factice : accepte n'importe quelle méthode, garde les scripts
+local function Stub(name)
+  local o = { _scripts = {}, _name = name, _w = 1000, _h = 667, _shown = true, _text = false, _gen = false }
+  return setmetatable(o, { __index = function(t, k)
+    if k == "SetScript" then return function(self, ev, fn) self._scripts[ev] = fn end end
+    if k == "HookScript" then return function(self, ev, fn) self._scripts[ev] = fn end end
+    if k == "GetScript" then return function(self, ev) return self._scripts[ev] end end
+    if k == "GetWidth" then return function(self) return self._w end end
+    if k == "GetHeight" then return function(self) return self._h end end
+    if k == "IsShown" then return function(self) return self._shown end end
+    if k == "Show" then return function(self) self._shown = true end end
+    if k == "Hide" then return function(self) self._shown = false end end
+    if k == "GetFrameLevel" then return function() return 1 end end
+    if k == "CreateLine" or k == "CreateTexture" or k == "CreateFontString" then
+      return function(self) local s = Stub(k); rawset(s, "_parent", self); return s end
+    end
+    if k == "SetText" then return function(self, txt) self._text = txt end end
+    if k == "SetupMenu" then return function(self, gen) self._gen = gen end end
+    return function() end
+  end })
+end
+
+local frames = {}
+_G.CreateFrame = function(kind, name, parent, template) local f = Stub(kind); frames[#frames + 1] = f; return f end
+_G.MenuUtil = {}
+_G.Enum = { UIMapType = { Zone = 3 } }
+_G.C_Map = { GetMapInfo = function(id) return { mapType = 3 } end }
+_G.C_AddOns = { LoadAddOn = function(n)
+  if n == "ForeverDB" then
+    local D = dofile("tools/fdb_load.lua")(dir); _G.ForeverDB = D; return true
+  end
+  return false, "MISSING"
+end }
+-- objets : inconnus au premier appel, puis "chargés" (comme le client WoW), prix marchand tiré de ForeverDB
+local requested = {}
+_G.C_Item = {
+  GetItemInfo = function(id)
+    if not requested[id] then return nil end
+    local p = ForeverDB.iprice and ForeverDB.iprice[id]
+    return "item" .. id, nil, nil, nil, nil, nil, nil, nil, nil, nil, (p and p[2] or 0) * 4
+  end,
+  RequestLoadItemDataByID = function(id) requested[id] = true end,
+  GetItemNameByID = function(id) return "item" .. id end,
+}
+_G.GetTime = function() return os.clock() end
+_G.UnitFactionGroup = function() return "Horde" end
+_G.GetLocale = function() return "frFR" end
+_G.GetCoinTextureString = function(c) return string.format("%dpo%02dpa%02dpc", math.floor(c / 10000), math.floor(c / 100) % 100, c % 100) end
+local clock = 0
+_G.debugprofilestop = function() return os.clock() * 1000 end
+_G.hooksecurefunc = function(t, name, fn) local orig = t[name]; t[name] = function(...) orig(...); fn(...) end end
+_G.SlashCmdList = {}
+local mapId = uiMap
+_G.WorldMapFrame = Stub("WorldMapFrame")
+WorldMapFrame.GetMapID = function() return mapId end
+WorldMapFrame.OnMapChanged = function() end
+WorldMapFrame.ScrollContainer = Stub("ScrollContainer")
+WorldMapFrame.ScrollContainer.Child = Stub("Canvas")
+WorldMapFrame.ScrollContainer.GetCanvasScale = function() return 1 end
+
+-- chargement de l'addon dans l'ordre du .toc
+local ns = {}
+for line in io.lines("FarmRouteFinder/FarmRouteFinder.toc") do
+  local f = line:match("^([%w_]+%.lua)%s*$")
+  if f then assert(loadfile("FarmRouteFinder/" .. f))("FarmRouteFinder", ns) end
+end
+local events = frames[#frames]._scripts.OnEvent -- frame d'événements de Core.lua
+for _, f in ipairs(frames) do if f._scripts.OnEvent then events = f._scripts.OnEvent end end
+events(nil, "ADDON_LOADED", "FarmRouteFinder")
+events(nil, "PLAYER_LOGIN")
+
+-- ouverture de la liste : on exécute le générateur de menu avec une racine factice
+local dropdown
+for _, f in ipairs(frames) do if f._gen then dropdown = f end end
+assert(dropdown, "liste déroulante non créée")
+local checkboxes = {}
+local function Root(prefix)
+  return {
+    CreateTitle = function(_, t) print(prefix .. "[titre] " .. t) end,
+    CreateDivider = function() end,
+    CreateButton = function(_, t) print(prefix .. "[menu] " .. t); return Root(prefix .. "   ") end,
+    CreateCheckbox = function(_, t, isSel, setSel, data)
+      checkboxes[#checkboxes + 1] = { text = t, set = setSel, data = data }
+    end,
+    SetScrollMode = function() end,
+  }
+end
+dropdown._gen(dropdown, Root(""))
+print(#checkboxes .. " farms dans la liste")
+
+-- on active les premiers farms de chaque catégorie
+local picked = {}
+for _, c in ipairs(checkboxes) do
+  local kind = c.data:match("^(%a+):")
+  picked[kind] = (picked[kind] or 0) + 1
+  if picked[kind] == 1 and #(FarmRouteFinderDB.routes[uiMap] or {}) < howMany then
+    print("activation : " .. c.data); c.set(c.data)
+  end
+end
+
+-- le calcul tourne par tranches de 8 ms : on simule les images
+local runner
+for _, f in ipairs(frames) do if f._scripts.OnUpdate then runner = f end end
+local frames_n = 0
+while runner._shown and frames_n < 100000 do runner._scripts.OnUpdate(runner); frames_n = frames_n + 1 end
+print(frames_n .. " images de calcul")
+print("texte affiché sur la carte :")
+for _, f in ipairs(frames) do end
+local info = WorldMapFrame.ScrollContainer
+-- le FontString est un enfant créé par CreateFontString : on relit le dernier texte via MapUI
+ns.MapUI.Refresh()
+ns.MapUI.PrintDetail()
+SlashCmdList.FARMROUTEFINDER("boucle 8")
+SlashCmdList.FARMROUTEFINDER("")
+print("OK : aucune erreur Lua")
