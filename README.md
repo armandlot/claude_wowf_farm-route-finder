@@ -88,6 +88,23 @@ leurs conditions l'interdisent.
 
 Les distances sont **à vol d'oiseau** (étape 1). Voir `ROADMAP.md` pour l'étape 2 (relief et eau).
 
+## Publier une version
+
+Le workflow `.github/workflows/release.yml` construit `FarmRouteFinder-<version>.zip` et le met dans les
+**Releases** GitHub. Il lance d'abord les tests du moteur de route, et la version du `.toc` suit
+l'étiquette. Pour publier, pousse une étiquette :
+
+```bash
+git tag v0.3.0
+```
+
+```bash
+git push origin v0.3.0
+```
+
+Tu peux aussi le lancer depuis l'onglet **Actions** > **Release** > **Run workflow**, en indiquant la
+version. Si la Release existe déjà, le .zip est remplacé.
+
 ## Développement (hors jeu)
 
 Il faut Lua 5.1 et une copie de [forever-db](https://github.com/foreverfraddons/forever-db) (clone git).

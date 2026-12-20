@@ -1,0 +1,58 @@
+# Publie l'addon en .zip dans les Releases GitHub.
+# Déclenchement : pousser une étiquette de version, par exemple
+#   git tag v0.3.0 && git push origin v0.3.0
+# ou à la main depuis l'onglet Actions (en indiquant la version).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à publier (ex. v0.3.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        run: |
+          tag="${{ github.event.inputs.version || github.ref_name }}"
+          case "$tag" in v*) ;; *) tag="v$tag" ;; esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Tests du moteur de route
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
+          for f in FarmRouteFinder/*.lua; do luac5.1 -p "$f"; done
+          lua5.1 tools/test_route.lua
+
+      - name: Construction du .zip
+        run: |
+          mkdir -p build
+          cp -r FarmRouteFinder build/
+          # la version du .toc suit l'étiquette
+          sed -i "s/^## Version:.*/## Version: ${{ steps.v.outputs.version }}/" build/FarmRouteFinder/FarmRouteFinder.toc
+          (cd build && zip -qr "../FarmRouteFinder-${{ steps.v.outputs.version }}.zip" FarmRouteFinder)
+          unzip -l "FarmRouteFinder-${{ steps.v.outputs.version }}.zip"
+
+      - name: Publication de la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.v.outputs.tag }}"
+          zip="FarmRouteFinder-${{ steps.v.outputs.version }}.zip"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$zip" --clobber
+          else
+            gh release create "$tag" "$zip" --target "$GITHUB_SHA" --title "Farm Route Finder $tag" --generate-notes
+          fi
