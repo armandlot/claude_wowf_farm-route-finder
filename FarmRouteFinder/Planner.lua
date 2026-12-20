@@ -150,7 +150,7 @@ function Planner.Busy() return running ~= nil or #queue > 0 end
 
 -- meilleures zones ------------------------------------------------------------------------------------
 
-local RANK_KINDS = { "herb", "ore", "skin" }
+local RANK_KINDS = { "herb", "ore", "skin", "mob" }
 local RANK_POOL = 8     -- zones vraiment calculées par métier, parmi les mieux estimées
 local RANK_TOP = 3
 local RANK_TTL = 1800   -- secondes : les prix bougent, on recalcule de temps en temps
@@ -177,7 +177,10 @@ local function RankJob()
     if z then
       local farms = {}
       for _, kind in ipairs(RANK_KINDS) do
-        for _, f in ipairs(z.farms[kind]) do farms[#farms + 1] = f end
+        for _, f in ipairs(z.farms[kind]) do
+          -- mobs ciblés : pas d'élites (le temps par mob compté ne vaut que pour des mobs tués en solo)
+          if not (kind == "mob" and f.elite) then farms[#farms + 1] = f end
+        end
       end
       if #farms > 0 then scanned[#scanned + 1] = { id = zi.id, z = z, farms = farms } end
       for _, f in ipairs(farms) do
@@ -194,7 +197,7 @@ local function RankJob()
   end
   ns.Prices.Forget(items)
   -- 2. estimation rapide de chaque farm
-  local cand = { herb = {}, ore = {}, skin = {} }
+  local cand = { herb = {}, ore = {}, skin = {}, mob = {} }
   for _, s in ipairs(scanned) do
     for _, f in ipairs(s.farms) do
       local per = Planner.Value(s.z, f)

@@ -52,7 +52,7 @@ plusieurs farms. Les spawns connus apparaissent en petits points pâles, la bouc
   continent. Le sous-menu **Zone** permet d'en choisir une autre (ta zone actuelle en premier, puis par
   continent) : la carte s'y déplace. Naviguer dans la carte change aussi la zone de la liste.
 - **Meilleures zones du moment** : survole le bouton **Farm** pour voir le top 3 des zones par métier
-  (herboristerie, minage, dépeçage), en or par heure. Le sous-menu **Meilleures zones** contient la même
+  (herboristerie, minage, dépeçage) et pour les mobs ciblés (hors élites), en or par heure. Le sous-menu **Meilleures zones** contient la même
   liste : un clic ouvre la zone et trace la route. Le classement est calculé en tâche de fond (une vingtaine
   de secondes la première fois), puis refait toutes les 30 minutes ou quand tu changes un réglage.
 

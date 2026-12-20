@@ -386,7 +386,7 @@ local function BestLine(i, e)
   local f = e.farm
   local extra = ""
   if f.skill and f.skill > 0 then extra = " |cff999999(" .. string.format(L.SKILL, f.skill) .. ")|r"
-  elseif f.minLv then extra = " |cff999999(" .. string.format(L.LEVEL, f.minLv, f.maxLv or f.minLv) .. ")|r" end
+  elseif f.minLv then extra = " |cff999999(" .. string.format(L.LEVEL, f.minLv, f.maxLv or f.minLv) .. (f.elite and L.ELITE or "") .. ")|r" end
   return string.format("%d. %s — %s%s", i, ZoneName(e.uiMap), ns.LocalName(f), extra), ns.Money(e.rate) .. "/h"
 end
 
