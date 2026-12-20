@@ -139,13 +139,13 @@ end
 
 -- chargement de l'addon dans l'ordre du .toc
 local ns = {}
-for line in io.lines("FarmRouteFinder/FarmRouteFinder.toc") do
+for line in io.lines("NaesFarmFinder/NaesFarmFinder.toc") do
   local f = line:match("^([%w_]+%.lua)%s*$")
-  if f then assert(loadfile("FarmRouteFinder/" .. f))("FarmRouteFinder", ns) end
+  if f then assert(loadfile("NaesFarmFinder/" .. f))("NaesFarmFinder", ns) end
 end
 local events = frames[#frames]._scripts.OnEvent -- frame d'événements de Core.lua
 for _, f in ipairs(frames) do if f._scripts.OnEvent then events = f._scripts.OnEvent end end
-events(nil, "ADDON_LOADED", "FarmRouteFinder")
+events(nil, "ADDON_LOADED", "NaesFarmFinder")
 events(nil, "PLAYER_LOGIN")
 
 -- ouverture de la liste : on exécute le générateur de menu avec une racine factice
@@ -181,7 +181,7 @@ for _, c in ipairs(checkboxes) do
   local kind = c.data and c.data:match("^(%a+):")
   if not kind then forMe = c; kind = "?" end
   picked[kind] = (picked[kind] or 0) + 1
-  if c.data and picked[kind] == 1 and #(FarmRouteFinderDB.routes[uiMap] or {}) < howMany then
+  if c.data and picked[kind] == 1 and #(NaesFarmFinderDB.routes[uiMap] or {}) < howMany then
     print("activation : " .. c.data); c.set(c.data)
   end
 end
@@ -201,8 +201,8 @@ print("lignes de route créées : " .. tostring(LINES))
 assert((LINES or 0) > 0, "aucune ligne dessinée")
 if omToggle then
   print("interrupteur OpenMap : " .. omToggle.label .. ", get=" .. tostring(omToggle.get()))
-  omToggle.set(false); assert(FarmRouteFinderDB.show == false)
-  omToggle.set(true); assert(FarmRouteFinderDB.show == true)
+  omToggle.set(false); assert(NaesFarmFinderDB.show == false)
+  omToggle.set(true); assert(NaesFarmFinderDB.show == true)
 end
 -- survol d'un arrêt de la boucle et d'un point de spawn
 local stop, spawn
@@ -249,11 +249,11 @@ print("clic : " .. best.text)
 best.fn()
 while runner._shown do runner._scripts.OnUpdate(runner) end
 ns.MapUI.Refresh()
-print("routes actives de la carte " .. WorldMapFrame:GetMapID() .. " : " .. table.concat(FarmRouteFinderDB.routes[WorldMapFrame:GetMapID()], ", "))
+print("routes actives de la carte " .. WorldMapFrame:GetMapID() .. " : " .. table.concat(NaesFarmFinderDB.routes[WorldMapFrame:GetMapID()], ", "))
 if auctionatorCb then
   print("scan Auctionator simulé")
   auctionatorCb()
-  assert(FarmRouteFinderDB.auctionatorSync, "date du scan non notée")
+  assert(NaesFarmFinderDB.auctionatorSync, "date du scan non notée")
   while runner._shown do runner._scripts.OnUpdate(runner) end
   ns.MapUI.ShowBest(dropdown)
   print("info-bulle après le scan :"); for i, l in ipairs(TIP) do if i > #TIP - 5 then print("   | " .. l) end end

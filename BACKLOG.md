@@ -47,13 +47,13 @@ M (une journée), L (plusieurs jours). Les lots déjà faits sont dans `ROADMAP.
 | # | Idée | Prio | Taille |
 |---|---|---|---|
 | 16b | ~~**Forever Profiteer**~~ comme source de prix (mis à jour toutes les heures par son appli) : fait en v0.9.0 | — | — |
-| 17 | **Script planifié sur ton PC** (PowerShell + tâche planifiée Windows) qui met à jour les prix Umbral dans le dossier AddOns — moins utile avec l'appli Forever Profiteer | P3 | S |
-| 18 | Workflow GitHub quotidien qui rafraîchit les prix Umbral et publie une Release (utile surtout pour une diffusion publique) | P3 | S |
-| 19b | Date des prix Forever Profiteer : lire celle de ses données (aujourd'hui, heure du dernier message reçu) | P3 | S |
-| 19 | Afficher la **source du prix** de chaque objet dans l'info-bulle d'un point (TSM, Auctionator, Umbral...) | P3 | S |
+| 17 | ~~Script planifié qui met à jour les prix Umbral~~ — abandonné : source Umbral retirée | — | — |
+| 18 | ~~Workflow quotidien des prix Umbral~~ — abandonné : source Umbral retirée | — | — |
+| 19b | Date des prix Forever Profiteer : lire celle de ses données — fait (v0.10.2, à confirmer en jeu avec `/frf fpinfo`) | P3 | S |
+| 19 | Afficher la **source du prix** de chaque objet dans l'info-bulle d'un point (TSM, Forever Profiteer, Auctionator...) | P3 | S |
 
 ## Publication (plus tard)
 
 | # | Idée | Prio | Taille |
 |---|---|---|---|
-| 20 | CurseForge / Wago : `.pkgmeta`, dépendance ForeverDB, captures d'écran, licence (ForeverDB est lu en jeu, rien n'est copié ; attribution Umbral) | P3 | M |
+| 20 | CurseForge / Wago : `.pkgmeta`, dépendance ForeverDB, captures d'écran, licence (ForeverDB est lu en jeu, rien n'est copié) — en cours : licence MIT, nom « Nae's Farm Finder », README anglais faits | P1 | M |

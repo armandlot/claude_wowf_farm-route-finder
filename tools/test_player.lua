@@ -9,7 +9,7 @@ _G.UnitLevel = function() return 32 end
 local lines = { { "Métiers", true }, { "Herboristerie", false, 150 }, { "Dépeçage", false, 120 }, { "Secourisme", false, 200 } }
 _G.GetNumSkillLines = function() return #lines end
 _G.GetSkillLineInfo = function(i) local l = lines[i]; return l[1], l[2], true, l[3] end
-assert(loadfile("FarmRouteFinder/Player.lua"))("FarmRouteFinder", ns)
+assert(loadfile("NaesFarmFinder/Player.lua"))("NaesFarmFinder", ns)
 local P = ns.Player
 local p = P.Profile()
 check(p.level == 32 and p.herb == 150 and p.skin == 120 and not p.ore, "profil par la liste des compétences (fr)")

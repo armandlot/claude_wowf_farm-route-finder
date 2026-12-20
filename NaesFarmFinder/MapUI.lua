@@ -154,8 +154,6 @@ local function AddSyncLines(tt)
       tt:AddLine(string.format(L.SYNC_AUCTIONATOR, w or L.SYNC_NEVER), 0.8, 0.8, 0.8)
     elseif e.source == "fp" then
       tt:AddLine(string.format(L.SYNC_FP, w or L.SYNC_FP_LOADED), 0.8, 0.8, 0.8)
-    else
-      tt:AddLine(string.format(L.SYNC_UMBRAL, w or "?"), 0.8, 0.8, 0.8)
     end
   end
 end
@@ -319,11 +317,6 @@ local function UpdateInfo()
     end
     lines[#lines + 1] = string.format("|c%s■|r %s — %s", hex, name, txt)
   end
-  -- conditions d'Umbral Market : l'attribution est affichée dès que ses prix peuvent servir
-  local s = ns.Settings()
-  if #lines > 0 and UmbralMarketFallback and (s.price == "auto" or s.price == "umbral") then
-    lines[#lines + 1] = "|cff999999" .. L.UMBRAL .. "|r"
-  end
   info:SetText(table.concat(lines, "\n"))
 end
 
@@ -358,7 +351,6 @@ end
 function MapUI.PrintDetail()
   local id = ZoneID()
   if not id then return end
-  local umbral = false
   for _, key in ipairs(Active(id)) do
     local r = ns.Planner.Result(id, key)
     if r then
@@ -368,11 +360,9 @@ function MapUI.PrintDetail()
         if k > 8 then break end
         local _, src = ns.Prices.Get(d.item)
         print(string.format(L.DETAIL_LINE, ns.ItemName(d.item), d.chance * 100, d.qty, ns.Money(d.unit), src or "?"))
-        if src == "umbral" then umbral = true end
       end
     end
   end
-  if umbral then print("   |cff999999Data by Umbral Market (umbralmarket.com/forever)|r") end
 end
 
 -- liste déroulante ------------------------------------------------------------------------------------
@@ -463,7 +453,7 @@ local function BestMenu(root)
 end
 
 local function Generator(_, root)
-  root:CreateTitle("Farm Route Finder")
+  root:CreateTitle("Nae's Farm Finder")
   if not ns.DB() then
     root:CreateTitle("|cffff6666" .. L.NO_FDB .. "|r")
     return
@@ -548,10 +538,6 @@ local function ShowBest(owner)
     GameTooltip:AddLine(L.BEST_HINT, 0.6, 0.6, 0.6, true)
   end
   AddSyncLines(GameTooltip)
-  local s = ns.Settings()
-  if UmbralMarketFallback and (s.price == "auto" or s.price == "umbral") then
-    GameTooltip:AddLine(L.UMBRAL, 0.6, 0.6, 0.6)
-  end
   GameTooltip:Show()
 end
 MapUI.ShowBest = ShowBest
@@ -583,11 +569,11 @@ local function HookOpenMap()
   if not o or MapUI.openMapHooked then return end
   MapUI.openMapHooked = true
   if o.RegisterMenuToggle then
-    pcall(o.RegisterMenuToggle, "FarmRouteFinder", {
+    pcall(o.RegisterMenuToggle, "NaesFarmFinder", {
       id = "routes",
       label = L.OM_LABEL,
       icon = "Interface\\Icons\\INV_Misc_Map_01",
-      section = "Farm Route Finder",
+      section = "Nae's Farm Finder",
       get = function() return ns.Settings().show end,
       set = function(on) ns.Settings().show = on and true or false; MapUI.Refresh() end,
       onRightClick = MapUI.OpenMenu,

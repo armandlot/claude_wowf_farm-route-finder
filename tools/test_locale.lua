@@ -2,7 +2,7 @@
 -- dans le même ordre. Usage : lua5.1 tools/test_locale.lua
 local ns = {}
 _G.GetLocale = function() return "enUS" end
-assert(loadfile("FarmRouteFinder/Locale.lua"))("FarmRouteFinder", ns)
+assert(loadfile("NaesFarmFinder/Locale.lua"))("NaesFarmFinder", ns)
 local T = ns.LocaleTables
 local function specs(s)
   local out = {}
@@ -24,8 +24,6 @@ for lang, t in pairs(T) do
     end
     for k in pairs(t) do if T.enUS[k] == nil then fails = fails + 1; print("FAIL " .. lang .. "." .. k .. " : clé inconnue") end end
     if #missing > 0 then fails = fails + 1; print("FAIL " .. lang .. " : manque " .. table.concat(missing, ", ")) end
-    -- l'attribution d'Umbral Market doit rester telle quelle
-    if not t.UMBRAL:find("Data by Umbral Market", 1, true) then fails = fails + 1; print("FAIL " .. lang .. ".UMBRAL") end
   end
 end
 print(fails == 0 and "TRADUCTIONS OK" or (fails .. " ÉCHEC(S)"))

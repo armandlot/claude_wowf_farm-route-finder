@@ -1,4 +1,4 @@
--- Page de réglages (Options du jeu > AddOns > Farm Route Finder) et bouton sur la minicarte.
+-- Page de réglages (Options du jeu > AddOns > Nae's Farm Finder) et bouton sur la minicarte.
 -- Les mêmes réglages que /frf ; chaque changement relance le calcul des routes et du classement.
 local _, ns = ...
 local O = {}
@@ -120,7 +120,7 @@ local function Slider(parent, key, label, tip, x, y, min, max, step, fmt)
   return sl
 end
 
-local PRICE_SOURCES = { "auto", "tsm", "fp", "auctionator", "umbral", "fdb", "vendor" }
+local PRICE_SOURCES = { "auto", "tsm", "fp", "auctionator", "fdb", "vendor" }
 
 local function PriceDropdown(parent, x, y)
   local title = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -200,14 +200,14 @@ function O.Refresh()
 end
 
 local function Build()
-  panel = CreateFrame("Frame", "FarmRouteFinderOptions", UIParent)
-  panel.name = "Farm Route Finder"
+  panel = CreateFrame("Frame", "NaesFarmFinderOptions", UIParent)
+  panel.name = "Nae's Farm Finder"
   panel:Hide()
   panel:SetScript("OnShow", O.Refresh)
 
   local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -16)
-  title:SetText("Farm Route Finder")
+  title:SetText("Nae's Farm Finder")
   local sub = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
   sub:SetText(L.OPT_SUBTITLE)
@@ -271,7 +271,7 @@ local function Build()
     bg:SetColorTexture(0, 0, 0, 0.85)
     local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", panel, "TOPRIGHT", 0, 0)
-    if UISpecialFrames then table.insert(UISpecialFrames, "FarmRouteFinderOptions") end
+    if UISpecialFrames then table.insert(UISpecialFrames, "NaesFarmFinderOptions") end
     panel.standalone = true
   end
 end
@@ -315,7 +315,7 @@ function O.UpdateButton()
 end
 
 local function CreateButton()
-  button = CreateFrame("Button", "FarmRouteFinderMinimapButton", Minimap)
+  button = CreateFrame("Button", "NaesFarmFinderMinimapButton", Minimap)
   button:SetSize(31, 31)
   button:SetFrameStrata("MEDIUM")
   button:SetFrameLevel(8)
@@ -347,7 +347,7 @@ local function CreateButton()
   button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
   button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:AddLine("Farm Route Finder", 1, 0.82, 0)
+    GameTooltip:AddLine("Nae's Farm Finder", 1, 0.82, 0)
     GameTooltip:AddLine(L.BTN_LEFT, 1, 1, 1)
     GameTooltip:AddLine(L.BTN_RIGHT, 1, 1, 1)
     GameTooltip:AddLine(L.BTN_DRAG, 0.7, 0.7, 0.7)

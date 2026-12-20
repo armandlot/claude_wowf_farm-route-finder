@@ -49,7 +49,7 @@ local result = {
   all = { { x = 0.5, y = 0.47 }, { x = 0.9, y = 0.9 } },
 }
 ns.Planner = { Result = function() return result end, Request = function() end }
-for _, f in ipairs({ "Player", "MiniMap" }) do assert(loadfile("FarmRouteFinder/" .. f .. ".lua"))("FarmRouteFinder", ns) end
+for _, f in ipairs({ "Player", "MiniMap" }) do assert(loadfile("NaesFarmFinder/" .. f .. ".lua"))("NaesFarmFinder", ns) end
 local MM = ns.MiniMap
 
 -- 1) découpe

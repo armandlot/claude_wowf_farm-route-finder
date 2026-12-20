@@ -181,7 +181,7 @@ local function DeleteRow(r)
 end
 
 local function Create()
-  frame = CreateFrame("Frame", "FarmRouteFinderHistory", UIParent, "BasicFrameTemplateWithInset")
+  frame = CreateFrame("Frame", "NaesFarmFinderHistory", UIParent, "BasicFrameTemplateWithInset")
   frame:SetSize(800, 470)
   frame:SetPoint("CENTER")
   frame:SetFrameStrata("DIALOG")
@@ -191,7 +191,7 @@ local function Create()
   frame:SetScript("OnDragStart", frame.StartMoving)
   frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
   frame:SetScript("OnShow", function() H.Update() end)
-  if UISpecialFrames then table.insert(UISpecialFrames, "FarmRouteFinderHistory") end
+  if UISpecialFrames then table.insert(UISpecialFrames, "NaesFarmFinderHistory") end
   -- titre du modèle de fenêtre (son emplacement varie selon les versions), sinon le nôtre
   local title = (type(frame.TitleText) == "table" and frame.TitleText)
     or (type(frame.TitleContainer) == "table" and type(frame.TitleContainer.TitleText) == "table" and frame.TitleContainer.TitleText)
@@ -199,7 +199,7 @@ local function Create()
     title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     title:SetPoint("TOP", frame, "TOP", 0, -5)
   end
-  title:SetText("Farm Route Finder — " .. L.HISTORY)
+  title:SetText("Nae's Farm Finder — " .. L.HISTORY)
 
   tabs = {}
   local prev

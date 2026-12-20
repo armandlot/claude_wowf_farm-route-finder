@@ -1,6 +1,6 @@
 -- Tests hors jeu du moteur de route. Usage : lua5.1 tools/test_route.lua
 local ns = {}
-assert(loadfile("FarmRouteFinder/Route.lua"))("FarmRouteFinder", ns)
+assert(loadfile("NaesFarmFinder/Route.lua"))("NaesFarmFinder", ns)
 local Route = ns.Route
 local fails = 0
 local function check(cond, msg) if cond then print("ok   " .. msg) else fails = fails + 1; print("FAIL " .. msg) end end

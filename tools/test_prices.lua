@@ -9,7 +9,7 @@ _G.C_Timer = { After = function(_, fn) fn() end }
 _G.C_Item = { GetItemInfo = function(id) return "item" .. id, nil, nil, nil, nil, nil, nil, nil, nil, nil, 10 end }
 local settings = { price = "auto", ahCut = 0.05, tsmSource = "DBMarket", region = "eu", ruleset = "Normal" }
 local ns = { Settings = function() return settings end }
-assert(loadfile("FarmRouteFinder/Prices.lua"))("FarmRouteFinder", ns)
+assert(loadfile("NaesFarmFinder/Prices.lua"))("NaesFarmFinder", ns)
 local P = ns.Prices
 local function get(item) P.Reset(); return P.Get(item) end
 

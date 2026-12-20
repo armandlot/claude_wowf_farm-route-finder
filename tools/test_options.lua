@@ -69,9 +69,9 @@ local ns = {
 local function Load(setup)
   frames, timers = {}, {}
   _G.Settings, _G.InterfaceOptions_AddCategory, _G.InterfaceOptionsFrame_OpenToCategory, _G.MenuUtil = nil, nil, nil, nil
-  _G.FarmRouteFinderOptions, _G.FarmRouteFinderMinimapButton = nil, nil
+  _G.NaesFarmFinderOptions, _G.NaesFarmFinderMinimapButton = nil, nil
   setup()
-  assert(loadfile("FarmRouteFinder/Options.lua"))("FarmRouteFinder", ns)
+  assert(loadfile("NaesFarmFinder/Options.lua"))("NaesFarmFinder", ns)
   ns.Options.Init()
   return ns.Options
 end
@@ -87,11 +87,11 @@ local O = Load(function()
     OpenToCategory = function(id) opened = id end,
   }
 end)
-check(registered and registered.added and registered.name == "Farm Route Finder", "page inscrite dans Options > AddOns")
+check(registered and registered.added and registered.name == "Nae's Farm Finder", "page inscrite dans Options > AddOns")
 O.Open()
 check(opened == 42, "Open() ouvre la page dans les options du jeu")
 
-local panel = _G.FarmRouteFinderOptions
+local panel = _G.NaesFarmFinderOptions
 panel:Show() -- OnShow : les contrôles reprennent les réglages
 local sliders, checks = {}, {}
 for _, f in ipairs(frames) do
@@ -116,7 +116,7 @@ check(settings.show == false and calls.invalidate == 1, "« afficher » : pas de
 checks[4]:SetChecked(false); checks[4]._scripts.OnClick(checks[4]); flush()
 check(settings.forMe == false and calls.invalidate == 2, "« pour moi » : recalcul")
 checks[3]:SetChecked(false); checks[3]._scripts.OnClick(checks[3])
-local btn = _G.FarmRouteFinderMinimapButton
+local btn = _G.NaesFarmFinderMinimapButton
 check(settings.minimapButton.hide == true and not btn._shown, "case du bouton : le bouton se cache")
 checks[3]:SetChecked(true); checks[3]._scripts.OnClick(checks[3])
 check(btn._shown, "case du bouton : il revient")
@@ -125,7 +125,7 @@ check(btn._shown, "case du bouton : il revient")
 local dd = Find(function(f) return rawget(f, "_gen") end)
 local radios = {}
 dd._gen(dd, { CreateRadio = function(_, t, isSel, set, data) radios[#radios + 1] = { t = t, set = set, data = data } end })
-check(#radios == 7 and radios[1].t == "OPT_SRC_auto", "7 sources de prix dans la liste")
+check(#radios == 6 and radios[1].t == "OPT_SRC_auto", "6 sources de prix dans la liste")
 radios[3].set(radios[3].data); flush()
 check(settings.price == "fp" and calls.invalidate == 3, "choisir Forever Profiteer recalcule")
 
@@ -169,10 +169,10 @@ O = Load(function()
   _G.InterfaceOptions_AddCategory = function(p) legacy = p end
   _G.InterfaceOptionsFrame_OpenToCategory = function(p) if p == legacy then openedLegacy = openedLegacy + 1 end end
 end)
-check(legacy == _G.FarmRouteFinderOptions, "ancien système : page inscrite")
+check(legacy == _G.NaesFarmFinderOptions, "ancien système : page inscrite")
 O.Open()
 check(openedLegacy >= 1, "ancien système : page ouverte")
-_G.FarmRouteFinderOptions:Show()
+_G.NaesFarmFinderOptions:Show()
 local cycler = Find(function(f) return rawget(f, "_template") == "UIPanelButtonTemplate" and rawget(f, "_text") == "OPT_SRC_auto" end)
 check(cycler ~= nil, "sans menus modernes : bouton qui fait défiler les sources")
 if cycler then cycler._scripts.OnClick(cycler); flush() end
@@ -180,7 +180,7 @@ check(settings.price == "tsm", "le bouton passe à la source suivante")
 
 -- 4) aucun système d'options : fenêtre à part
 O = Load(function() end)
-local p = _G.FarmRouteFinderOptions
+local p = _G.NaesFarmFinderOptions
 p:Hide()
 O.Open()
 check(p._shown and rawget(p, "standalone"), "sans options du jeu : fenêtre à part ouverte")

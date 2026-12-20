@@ -59,9 +59,9 @@ _G.issecretvalue = function(v) return v == SECRET end
 
 local ns = {}
 for _, f in ipairs({ "Locale", "Core", "Player", "Prices", "Sessions", "History" }) do
-  assert(loadfile("FarmRouteFinder/" .. f .. ".lua"))("FarmRouteFinder", ns)
+  assert(loadfile("NaesFarmFinder/" .. f .. ".lua"))("NaesFarmFinder", ns)
 end
-FarmRouteFinderDB = { price = "vendor", ahCut = 0.05, sessions = {}, region = "eu", ruleset = "Normal" }
+NaesFarmFinderDB = { price = "vendor", ahCut = 0.05, sessions = {}, region = "eu", ruleset = "Normal" }
 ns.History.Init()
 ns.Sessions.Init()
 local S, ev = ns.Sessions, ns.Sessions.OnEvent
@@ -106,7 +106,7 @@ local last = S.Current().last
 T = T + 120 -- on traverse pendant 2 minutes, puis on change de zone
 zone = 1413
 ev("ZONE_CHANGED_NEW_AREA")
-local db = FarmRouteFinderDB
+local db = NaesFarmFinderDB
 check(#db.sessions == 1 and not db.currentSession, "session enregistrée au changement de zone")
 local s = db.sessions[1]
 check(s.stop == last, "fin de session = dernier butin, pas le changement de zone")

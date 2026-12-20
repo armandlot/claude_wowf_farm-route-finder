@@ -1,4 +1,4 @@
--- Farm Route Finder : initialisation, réglages sauvegardés, commandes /frf.
+-- Nae's Farm Finder : initialisation, réglages sauvegardés, commandes /frf.
 local ADDON, ns = ...
 ns.name = ADDON
 
@@ -13,11 +13,10 @@ local DEFAULTS = {
   occupancy = 0.5,     -- part des points de spawn d'herbe/minerai réellement occupés à un instant donné
   stack = 1.5,         -- quantité moyenne de l'objet principal par récolte
   mobSkin = false,     -- farm de mobs : compter aussi le dépeçage
-  price = "auto",      -- auto | tsm | auctionator | umbral | fdb | vendor
+  price = "auto",      -- auto | tsm | fp | auctionator | fdb | vendor
   tsmSource = "DBMarket",
   ahCut = 0.05,        -- commission de l'hôtel des ventes
-  ruleset = "Normal",  -- type de royaume pour les prix ForeverDB_Full / Umbral (Normal = PvE)
-  region = "eu",
+  ruleset = "Normal",  -- type de royaume pour les prix ForeverDB_Full (Normal = PvE)
   forMe = true,        -- filtre « pour moi » : métiers et niveau du personnage
   minimap = true,      -- afficher aussi la boucle de ta zone sur la minicarte
   minimapButton = { angle = 225, hide = false }, -- bouton de la minicarte (position, masqué)
@@ -45,7 +44,7 @@ local function Merge(dst, src)
 end
 
 function ns.Print(...)
-  print("|cffffcc33Farm Route Finder|r :", ...)
+  print("|cffffcc33Nae's Farm Finder|r :", ...)
 end
 
 function ns.Money(c)
@@ -98,7 +97,7 @@ function ns.ItemName(item)
   return (r and r[1]) or string.format(ns.L.ITEM_N, item)
 end
 
-function ns.Settings() return FarmRouteFinderDB end
+function ns.Settings() return NaesFarmFinderDB end
 
 local function Help()
   local s, L = ns.Settings(), ns.L
@@ -128,6 +127,7 @@ local ALIAS = { prix = "price", depecage = "skin", afficher = "show", effacer = 
   reglages = "options", ["réglages"] = "options", config = "options", bouton = "button" }
 
 SLASH_FARMROUTEFINDER1 = "/frf"
+SLASH_FARMROUTEFINDER2 = "/nff"
 SlashCmdList.FARMROUTEFINDER = function(msg)
   local s = ns.Settings()
   local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
@@ -191,8 +191,9 @@ f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
-    FarmRouteFinderDB = FarmRouteFinderDB or {}
-    Merge(FarmRouteFinderDB, DEFAULTS)
+    NaesFarmFinderDB = NaesFarmFinderDB or {}
+    Merge(NaesFarmFinderDB, DEFAULTS)
+    if NaesFarmFinderDB.price == "umbral" then NaesFarmFinderDB.price = "auto" end -- source retirée
   elseif event == "PLAYER_LOGIN" then
     ns.MapUI.Init()
     ns.History.Init()

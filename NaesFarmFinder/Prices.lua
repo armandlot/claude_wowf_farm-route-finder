@@ -3,7 +3,6 @@
 --   2. Forever Profiteer : prix de l'hôtel des ventes que son appli de bureau met à jour toutes les heures
 --                          (fonctions internes de l'addon : pas d'API publique documentée, tout appel est protégé)
 --   3. Auctionator       : API publique Auctionator.API.v1 (tes propres scans de l'hôtel des ventes)
---   3. Umbral Market     : table de secours embarquée UmbralMarketFallback (fichier généré par tools/, si présent)
 --   4. ForeverDB_Full    : relevés d'hôtel des ventes partagés par les joueurs (seulement si l'addon est déjà chargé)
 --   5. Marchand          : prix de vente au PNJ (le minimum garanti)
 -- Le prix retenu est max(prix HV - commission, prix marchand).
@@ -45,18 +44,8 @@ end
 local function Auctionator_(item)
   local api = Auctionator and Auctionator.API and Auctionator.API.v1
   if not (api and api.GetAuctionPriceByItemID) then return nil end
-  local ok, v = pcall(api.GetAuctionPriceByItemID, "FarmRouteFinder", item)
+  local ok, v = pcall(api.GetAuctionPriceByItemID, "NaesFarmFinder", item)
   return ok and type(v) == "number" and v > 0 and v or nil
-end
-
-local RULESET_UMBRAL = { Normal = "pve", PvP = "pvp", Roleplay = "rp", ["RP-PvP"] = "rppvp" }
-local function Umbral(item, s)
-  local all = UmbralMarketFallback
-  local t = all and all[s.region .. "-" .. (RULESET_UMBRAL[s.ruleset] or "pve")]
-  if not t then return nil end
-  local side = (UnitFactionGroup("player") or "Alliance"):lower()
-  local v = (t[side] and t[side][item]) or (t.blackwater and t.blackwater[item])
-  return type(v) == "number" and v > 0 and v or nil
 end
 
 -- ForeverDB_Full : ahprice[house][item] = { dernier jour, médiane, min, quantité, médiane 7 j, médiane 30 j, jours vus }
@@ -91,10 +80,9 @@ local AH = {
   tsm = TSM,
   fp = function(item) return FP_(item) end,
   auctionator = function(item) return Auctionator_(item) end,
-  umbral = Umbral,
   fdb = FDB,
 }
-local AUTO = { "tsm", "fp", "auctionator", "umbral", "fdb" }
+local AUTO = { "tsm", "fp", "auctionator", "fdb" }
 
 -- renvoie le prix (cuivre) et le nom de la source, ou nil
 function Prices.Get(item)
@@ -224,7 +212,7 @@ function Prices.HookAuctionator(changed)
   local api = Auctionator and Auctionator.API and Auctionator.API.v1
   if not (api and api.RegisterForDBUpdate) or Prices.auctionatorHooked then return false end
   local later = Debounced(changed)
-  local ok = pcall(api.RegisterForDBUpdate, "FarmRouteFinder", function()
+  local ok = pcall(api.RegisterForDBUpdate, "NaesFarmFinder", function()
     ns.Settings().auctionatorSync = time()
     later()
   end)
@@ -234,7 +222,6 @@ end
 
 -- Dates des données de prix, pour l'info-bulle : { { source, ts (secondes) ou nil, days (âge en jours) ou nil } }
 -- Auctionator : heure du dernier scan vu par l'addon, sinon l'âge du prix le plus récent parmi les objets lus.
-local RULESET_SET = RULESET_UMBRAL
 function Prices.SyncInfo()
   local s = ns.Settings()
   local out = {}
@@ -243,7 +230,7 @@ function Prices.SyncInfo()
     local days
     if not s.auctionatorSync and api.GetAuctionAgeByItemID then
       for item in pairs(cache) do
-        local ok, d = pcall(api.GetAuctionAgeByItemID, "FarmRouteFinder", item)
+        local ok, d = pcall(api.GetAuctionAgeByItemID, "NaesFarmFinder", item)
         if ok and type(d) == "number" and (not days or d < days) then days = d end
       end
     end
@@ -253,10 +240,6 @@ function Prices.SyncInfo()
     local ts = Prices.FPDate()
     if s.fpSync and (not ts or s.fpSync > ts) then ts = s.fpSync end
     out[#out + 1] = { source = "fp", ts = ts }
-  end
-  local t = UmbralMarketFallback and UmbralMarketFallback[s.region .. "-" .. (RULESET_SET[s.ruleset] or "pve")]
-  if t and (s.price == "auto" or s.price == "umbral") then
-    out[#out + 1] = { source = "umbral", ts = type(t.ts) == "number" and t.ts or nil }
   end
   return out
 end
@@ -268,7 +251,6 @@ function Prices.Available()
     tsm = TSM_API ~= nil,
     auctionator = (Auctionator and Auctionator.API) ~= nil,
     fp = type(_G.ForeverProfiteer) == "table",
-    umbral = UmbralMarketFallback ~= nil,
     fdb = (ForeverDBFull and ForeverDBFull.ahprice) ~= nil,
     ruleset = s.ruleset,
   }

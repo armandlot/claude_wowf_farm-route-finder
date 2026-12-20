@@ -6,7 +6,7 @@
 local dir, uiMap, kind, name, faction, out = arg[1], tonumber(arg[2]), arg[3], arg[4], arg[5] or "Alliance", arg[6]
 local D = dofile("tools/fdb_load.lua")(dir)
 local ns = {}
-for _, f in ipairs({ "Geo", "Data", "Route" }) do assert(loadfile("FarmRouteFinder/" .. f .. ".lua"))("FarmRouteFinder", ns) end
+for _, f in ipairs({ "Geo", "Data", "Route" }) do assert(loadfile("NaesFarmFinder/" .. f .. ".lua"))("NaesFarmFinder", ns) end
 local Data, Route, Geo = ns.Data, ns.Route, ns.Geo
 local MULT = tonumber(os.getenv("PRICE_MULT") or "4")
 local function price(item) local p = D.iprice and D.iprice[item]; return p and p[2] and p[2] * MULT or nil end

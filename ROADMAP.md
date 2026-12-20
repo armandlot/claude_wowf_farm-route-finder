@@ -1,4 +1,4 @@
-# Feuille de route
+# Feuille de route — Nae's Farm Finder (anciennement Farm Route Finder)
 
 ## Décisions prises
 
@@ -16,7 +16,7 @@
 |---|---|---|
 | 1 | Base de l'addon (toc 16001, réglages sauvegardés, `/frf`) | fait |
 | 2 | Lecture de ForeverDB : farms d'une zone, points, valeurs | fait |
-| 3 | Prix : TSM → Forever Profiteer → Auctionator → Umbral Market → ForeverDB_Full → marchand | fait (Umbral : fichier livré dans le zip) |
+| 3 | Prix : TSM → Forever Profiteer → Auctionator → ForeverDB_Full → marchand | fait (source Umbral Market retirée avant la diffusion publique) |
 | 4 | Moteur de route (enveloppe convexe + insertion + 2-opt + élagage, or/h, durée mini, réapparition) | fait, testé hors jeu |
 | 5 | Calcul en tâche de fond (8 ms par image) | fait |
 | 6 | Carte : liste « Farm », tracé des boucles, plusieurs routes en couleurs, résumé | fait, **à tester en jeu** |

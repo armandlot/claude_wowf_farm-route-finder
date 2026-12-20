@@ -1,231 +1,235 @@
-# Farm Route Finder (POC) — WoW Forever
+# Nae's Farm Finder — WoW Forever
 
-Addon pour **World of Warcraft: Forever** (Interface 16001). Sur la carte d'une zone, une liste déroulante
-**« Farm »** propose tous les farms possibles de la zone :
+An addon for **World of Warcraft: Forever** (Interface 16001). On a zone map, a **Farm** dropdown lists every
+farm available in that zone:
 
-- **Herboristerie**
-- **Minage**
-- **Dépeçage**
-- **Mobs ciblés** (or ramassé + butin, à partir des tables de loot)
+- **Herbalism**
+- **Mining**
+- **Skinning**
+- **Targeted mobs** (looted gold + drops, from the loot tables)
 
-Coche un farm : l'addon trace **la boucle qui rapporte le plus d'or par heure**, d'une durée d'au moins
-6 minutes (réglable), pour ne pas dépasser ~10 changements de couche (layer) par heure. Tu peux cocher
-plusieurs farms : les routes se **superposent**, chacune dans sa couleur, avec leurs estimations sous la liste.
+Tick a farm and the addon draws **the loop that earns the most gold per hour**. A loop lasts at least
+6 minutes (adjustable), so you stay under ~10 layer changes per hour. You can tick several farms: the routes
+are **overlaid**, each in its own colour, with their estimates under the dropdown. Routes are never mixed.
 
-En résumé, l'addon propose aussi :
+The addon also gives you:
 
-- le **choix de la zone** dans la liste (ta zone actuelle par défaut) ;
-- les **meilleures zones du moment** : top 3 par métier et pour les mobs ciblés, limité par défaut à ce que
-  ton personnage peut faire (filtre **« pour moi »** : métiers, compétence, niveau) ;
-- la boucle de ta zone sur la **minicarte** ;
-- les **sessions de farm** : ton or/h réel, mesuré pendant que tu farmes, avec un **historique** qui compare
-  l'or/h de l'époque et l'or/h aux prix actuels ;
-- des prix lus en jeu dans **TSM**, **Forever Profiteer** (mis à jour toutes les heures) ou **Auctionator**,
-  avec la date des prix dans les info-bulles.
+- a **zone picker** in the dropdown (your current zone by default);
+- the **best farming zones right now**: top 3 per gathering profession and for targeted mobs, limited by
+  default to what your character can do (**"for me"** filter: professions, skill, level);
+- the loop of your zone on the **minimap**;
+- **farm sessions**: your real gold per hour, measured while you farm, with a **history** that compares the
+  gold per hour at the time with the same loot at today's prices;
+- a **settings page** (Game Menu > Options > AddOns) and a **minimap button**;
+- prices read in game from **TSM**, **Forever Profiteer** (refreshed every hour) or **Auctionator**, with
+  the date of the prices in the tooltips.
 
-**Survole un point** de la carte pour voir ce qu'il faut trouver à cet endroit : l'herbe, le filon ou le mob
-(avec son niveau), le numéro de l'arrêt dans la boucle, le gain attendu et le butin possible avec ses
-chances et ses prix.
+**Hover a point** on the map to see what to look for there: the herb, the vein or the mob (with its level),
+the stop number in the loop, the expected gain and the possible loot with its chances and prices.
 
-**Langues :** l'interface suit la langue du client. Elle est traduite en anglais, français, allemand,
-espagnol, italien, portugais (Brésil) et russe ; les autres langues s'affichent en anglais. Les noms des
-herbes, minerais et mobs viennent de ForeverDB_Locales, livré avec ForeverDB. Les noms des objets et des
-zones viennent du jeu.
+**Languages:** the interface follows the client language. It is translated into English, French, German,
+Spanish, Italian, Portuguese (Brazil) and Russian; other languages fall back to English. Herb, ore and mob
+names come from ForeverDB_Locales, shipped with ForeverDB. Item and zone names come from the game.
 
 ## Installation
 
-1. Installe **ForeverDB** (CurseForge, projet `forever-db`). C'est la base de données qui fournit les
-   points de récolte, les spawns, le dépeçage et les tables de loot de WoW Forever. L'addon la charge
-   seulement à l'ouverture de la liste (elle pèse ~60 Mo en mémoire).
-2. Copie le dossier `FarmRouteFinder/` dans le dossier `Interface/AddOns` de ton client WoW Forever.
-3. Optionnel, pour les prix : **TradeSkillMaster** (avec l'appli TSM), **Forever Profiteer** (avec son
-   appli de bureau pour des prix EU rafraîchis toutes les heures) et/ou **Auctionator**. Sans eux, l'addon
-   utilise les prix de secours d'Umbral Market livrés dans le zip, puis les prix marchands.
-4. Optionnel : **OpenMap** (carte du monde assemblée), voir plus bas.
+1. Install **ForeverDB** (CurseForge project `forever-db`). It is the database that provides the gathering
+   nodes, spawns, skinning and loot tables of WoW Forever. The addon loads it only when you open the
+   dropdown (it uses ~60 MB of memory).
+2. Copy the `NaesFarmFinder/` folder into the `Interface/AddOns` folder of your WoW Forever client.
+3. Optional, for prices: **TradeSkillMaster** (with the TSM app), **Forever Profiteer** (with its desktop
+   app for EU prices refreshed every hour) and/or **Auctionator**. Without them, the addon uses the
+   ForeverDB_Full auction house records if that addon is loaded, then vendor prices.
+4. Optional: **OpenMap** (stitched world map), see below.
 
-## Utilisation avec OpenMap
+> **Upgrading from Farm Route Finder:** the folder and saved variables were renamed. Delete the old
+> `FarmRouteFinder` folder. To keep your settings and session history, in
+> `WTF/Account/<account>/SavedVariables/`, copy `FarmRouteFinder.lua` to `NaesFarmFinder.lua` and replace
+> `FarmRouteFinderDB` with `NaesFarmFinderDB` inside it, with the game closed.
 
-L'addon fonctionne aussi avec [OpenMap](https://www.curseforge.com/wow/addons/openmap), la carte assemblée
-de WoW Forever :
+## Usage
 
-- Les routes sont tracées sur la carte assemblée, celles des régions voisines aussi quand elles sont dans
-  la vue.
-- La liste **Farm** et le résumé concernent la région **au centre de la vue**.
-- Le menu d'OpenMap contient un interrupteur **Routes de farm** (section *Farm Route Finder*), qu'on peut
-  épingler sur la barre de boutons d'OpenMap. Clic gauche : afficher / masquer les routes. Clic droit :
-  ouvrir la liste des farms de la région.
-- En combat, OpenMap affiche sa propre vue par-dessus la carte de Blizzard : les routes y sont masquées
-  jusqu'à la fin du combat.
+Open the map, click **Farm: <zone>** in the top-right corner, pick a category and tick one or more farms.
+Known spawns show as small pale dots, the loop as a solid line.
 
-## Utilisation
+- **Zone**: the dropdown covers the zone shown on the map, or your current zone when the map shows a
+  continent. The **Zone** submenu lets you pick another one (your current zone first, then by continent):
+  the map moves there. Browsing the map also changes the dropdown's zone.
+- **Minimap** (on by default): the routes ticked for the zone you are in also show on the minimap, around
+  you: the loop as a solid line, its stops, and the known spawns in pale. The drawing follows the zoom
+  (outdoors and indoors), a rotating minimap and square minimaps, and stops at the edge. Turn it off in the
+  dropdown ("Show on the minimap") or with `/frf minimap`.
+- **Settings**: *Game Menu > Options > AddOns > Nae's Farm Finder*, the addon's minimap button (left click),
+  the "Settings" entry of the **Farm** dropdown, or `/frf options`. It holds the display options (routes,
+  minimap, button, "for me" filter, skinning), the price source and the TSM price string, and the sliders
+  used by the calculation (mount, loop length, time per node and per mob, occupied spawns, items per
+  gather, detour), plus a "Restore defaults" button. Each change recomputes the routes and the ranking.
+- **Minimap button**: left click, settings; right click, session history; drag it along the edge to move
+  it. Hide it in the settings or with `/frf button`.
+- **For me** (on by default): the addon reads your character's level and gathering professions (herbalism,
+  mining, skinning, with their rank). The ranking keeps only what you can do: nodes within your skill (or,
+  failing that, the zone level), mob skins you can skin, mobs at most 2 levels above you. In a zone's list,
+  what is out of reach stays visible, greyed out, with what is missing in red. Turn it off in the dropdown
+  ("Only what I can farm") or with `/frf filter`. The ranking is redone when you gain a level or skill.
+- **Best zones right now**: hover the **Farm** button to see the top 3 zones per profession (herbalism,
+  mining, skinning) and for targeted mobs (elites excluded), in gold per hour. The **Best zones** submenu
+  holds the same list: a click opens the zone and draws the route. The ranking is computed in the
+  background (about twenty seconds the first time), then redone every 30 minutes or when you change a
+  setting.
 
-Ouvre la carte, puis clique sur **Farm : <zone>** en haut à droite, choisis une catégorie et coche un ou
-plusieurs farms. Les spawns connus apparaissent en petits points pâles, la boucle en trait plein.
+Commands can be typed in English or French, whatever the client language. `/nff` works as well as `/frf`.
 
-- **Zone** : la liste porte sur la zone affichée sur la carte, ou sur ta zone actuelle si la carte montre un
-  continent. Le sous-menu **Zone** permet d'en choisir une autre (ta zone actuelle en premier, puis par
-  continent) : la carte s'y déplace. Naviguer dans la carte change aussi la zone de la liste.
-- **Minicarte** (activée par défaut) : les routes cochées pour la zone où tu te trouves s'affichent aussi
-  sur la minicarte, autour de toi : la boucle en trait plein, ses arrêts, et les spawns connus en pâle. Le
-  tracé suit le zoom (dehors et dedans), la minicarte qui tourne et les minicartes carrées, et s'arrête au
-  bord. Se désactive dans la liste (« Afficher sur la minicarte ») ou avec `/frf minicarte`.
-- **Réglages** : *Options du jeu > AddOns > Farm Route Finder*, le bouton de l'addon sur le bord de la
-  minicarte (clic gauche), l'entrée « Réglages » de la liste **Farm** ou `/frf options`. On y trouve
-  l'affichage (routes, minicarte, bouton, filtre « pour moi », dépeçage), la source des prix et la source
-  TSM, et les curseurs du calcul (monture, durée de boucle, temps par nœud et par mob, spawns occupés,
-  objets par récolte, détour), plus un bouton « Réglages par défaut ». Chaque changement recalcule les
-  routes et le classement.
-- **Bouton de la minicarte** : clic gauche, réglages ; clic droit, historique des sessions ; se déplace en
-  le glissant le long du bord. Se masque dans les réglages ou avec `/frf bouton`.
-- **Pour moi** (activé par défaut) : l'addon lit le niveau de ton personnage et ses métiers de récolte
-  (herboristerie, minage, dépeçage, avec leur rang). Le classement ne garde que ce que tu peux faire :
-  nœuds à ta portée (compétence requise ; à défaut, niveau de la zone), peaux de mobs que tu sais dépecer,
-  mobs au plus 2 niveaux au-dessus de toi. Dans la liste d'une zone, ce qui n'est pas à ta portée reste
-  visible, grisé, avec ce qui manque en rouge. Se désactive dans la liste (« Seulement ce que je peux
-  farmer ») ou avec `/frf filtre`. Le classement est refait quand tu montes de niveau ou de compétence.
-- **Meilleures zones du moment** : survole le bouton **Farm** pour voir le top 3 des zones par métier
-  (herboristerie, minage, dépeçage) et pour les mobs ciblés (hors élites), en or par heure. Le sous-menu **Meilleures zones** contient la même
-  liste : un clic ouvre la zone et trace la route. Le classement est calculé en tâche de fond (une vingtaine
-  de secondes la première fois), puis refait toutes les 30 minutes ou quand tu changes un réglage.
-
-Les commandes s'écrivent en français ou en anglais, quelle que soit la langue du client.
-
-| Commande | En anglais | Effet |
+| Command | French alias | Effect |
 |---|---|---|
-| `/frf` | | aide et réglages actuels |
-| `/frf monture 60` | `mount` | bonus de vitesse de la monture en % (0 = à pied, 60, 100) |
-| `/frf boucle 6` | `loop` | durée minimale d'une boucle, en minutes |
-| `/frf prix auto` | `price` | source des prix : `auto`, `tsm`, `fp`, `auctionator`, `umbral`, `fdb`, `vendor` |
-| `/frf tsm DBMarket` | | source de prix TSM (toute chaîne de prix TSM valide) |
-| `/frf recolte 5` / `/frf combat 25` | `gather` / `kill` | secondes passées par nœud / par mob |
-| `/frf occupation 0.5` | `occupancy` | part des points de spawn d'herbe/minerai occupés à un instant donné |
-| `/frf depecage on` | `skin` | ajoute la valeur du dépeçage au farm de mobs |
-| `/frf filtre` | `filter` | filtre « pour moi » : active / désactive (`on`, `off`) |
-| `/frf minicarte` | `minimap` | affiche / masque la boucle de ta zone sur la minicarte |
-| `/frf historique` | `history` | fenêtre de l'historique des sessions de farm |
-| `/frf options` | `reglages` | page de réglages |
-| `/frf bouton` | `button` | affiche / masque le bouton de la minicarte |
-| `/frf detail` | | détail des gains (objets, chances, prix et leur source) des routes affichées |
-| `/frf fpinfo` | | dates trouvées dans les données de Forever Profiteer (diagnostic de la date des prix) |
-| `/frf afficher` | `show` | affiche / masque les routes |
-| `/frf effacer` | `clear` | enlève les routes de la carte affichée |
+| `/frf` | | help and current settings |
+| `/frf mount 60` | `monture` | mount speed bonus in % (0 = on foot, 60, 100) |
+| `/frf loop 6` | `boucle` | minimum loop length, in minutes |
+| `/frf price auto` | `prix` | price source: `auto`, `tsm`, `fp`, `auctionator`, `fdb`, `vendor` |
+| `/frf tsm DBMarket` | | TSM price source (any valid TSM price string) |
+| `/frf gather 5` / `/frf kill 25` | `recolte` / `combat` | seconds spent per node / per mob |
+| `/frf occupancy 0.5` | `occupation` | share of herb/ore spawn points occupied at any given time |
+| `/frf skin on` | `depecage` | adds the skinning value to mob farms |
+| `/frf filter` | `filtre` | "for me" filter: toggle (`on`, `off`) |
+| `/frf minimap` | `minicarte` | show / hide your zone's loop on the minimap |
+| `/frf history` | `historique` | farm session history window |
+| `/frf options` | `reglages` | settings page |
+| `/frf button` | `bouton` | show / hide the minimap button |
+| `/frf detail` | | gain details (items, chances, prices and their source) of the routes shown |
+| `/frf fpinfo` | | dates found in Forever Profiteer's data (to check the price date) |
+| `/frf show` | `afficher` | show / hide the routes |
+| `/frf clear` | `effacer` | remove the routes from the map shown |
 
-## D'où viennent les données
+## Using it with OpenMap
 
-| Besoin | Source | Comment |
+The addon also works with [OpenMap](https://www.curseforge.com/wow/addons/openmap), the stitched map of
+WoW Forever:
+
+- Routes are drawn on the stitched map, including those of neighbouring regions when they are in view.
+- The **Farm** dropdown and the summary cover the region **at the centre of the view**.
+- OpenMap's menu has a **Farm routes** toggle (section *Nae's Farm Finder*) that you can pin to OpenMap's
+  button bar. Left click: show / hide the routes. Right click: open the list of the region's farms.
+- In combat, OpenMap shows its own view over Blizzard's map: routes are hidden there until combat ends.
+
+## Where the data comes from
+
+| Need | Source | How |
 |---|---|---|
-| Points de récolte, spawns des mobs, dépeçage, or par mob, tables de loot, temps de réapparition, contours des zones | [ForeverDB](https://github.com/foreverfraddons/forever-db) (GPL-3.0) : données du client Forever, QuestieDB (Forever), VMaNGOS/cMaNGOS et relevés de joueurs sur Forever | lue **en jeu**, rien n'est copié dans cet addon |
-| Prix HV | TSM (`TSM_API`), puis [Forever Profiteer](https://github.com/glides/forever-profiteer-releases), puis Auctionator (`Auctionator.API.v1`) | lus **en jeu** ; rien n'est copié (Forever Profiteer est « All Rights Reserved ») |
-| Prix de secours | [Umbral Market](https://umbralmarket.com/forever) (EU, royaumes PvE) | fichier `Prices_Umbral.lua` rempli par `tools/fetch_umbral_prices.sh` ; « Data by Umbral Market » est affiché comme l'exigent leurs conditions |
-| Prix de secours n°2 | relevés HV de ForeverDB_Full | seulement si ForeverDB_Full est déjà chargé |
-| Plancher | prix de vente au marchand | API du jeu, sinon ForeverDB |
+| Gathering nodes, mob spawns, skinning, gold per mob, loot tables, respawn times, zone outlines | [ForeverDB](https://github.com/foreverfraddons/forever-db) (GPL-3.0): Forever client data, QuestieDB (Forever), VMaNGOS/cMaNGOS and player records on Forever | read **in game**; nothing is copied into this addon |
+| Auction house prices | TSM (`TSM_API`), then [Forever Profiteer](https://github.com/glides/forever-profiteer-releases), then Auctionator (`Auctionator.API.v1`) | read **in game**; nothing is copied (Forever Profiteer is "All Rights Reserved") |
+| Fallback prices | ForeverDB_Full auction house records | only if ForeverDB_Full is already loaded |
+| Floor | vendor sell price | game API, otherwise ForeverDB |
 
-Le prix retenu est `max(prix HV − 5 % de commission, prix marchand)`.
+The price used is `max(AH price − 5% cut, vendor price)`. When you pick a source by hand, only that source
+is tried, then the vendor price.
 
-### Prix à jour toutes les heures avec Forever Profiteer
+### Hourly prices with Forever Profiteer
 
-Avec l'addon **Forever Profiteer** et son application de bureau (Windows) lancée, les prix de ton hôtel des
-ventes EU sont rafraîchis toutes les heures ; ils arrivent en jeu à la connexion ou au `/reload`. Farm Route
-Finder les lit en jeu (source `fp`, juste après TSM en mode `auto`) et recalcule routes et classement quand
-Forever Profiteer annonce de nouveaux prix ou la fin d'un scan.
+With the **Forever Profiteer** addon and its desktop app (Windows) running, your EU auction house prices
+are refreshed every hour; they reach the game when you log in or `/reload`. Nae's Farm Finder reads them in
+game (source `fp`, right after TSM in `auto` mode) and recomputes routes and ranking when Forever Profiteer
+announces new prices or the end of a scan.
 
-Forever Profiteer n'a pas d'API publique documentée : l'addon utilise les mêmes fonctions que d'autres
-addons (`ForeverProfiteer.Prices.Sell`, sinon `Analyzer.SaleAt`), chaque appel est protégé, et si elles
-changent, la source suivante (Auctionator, Umbral...) prend le relais.
+Forever Profiteer has no documented public API: the addon uses the same functions as other addons
+(`ForeverProfiteer.Prices.Sell`, otherwise `Analyzer.SaleAt`). Every call is protected, and if they change,
+the next source (Auctionator...) takes over.
 
-### Mettre les prix à jour avec Auctionator
+### Updating prices with Auctionator
 
-Avec [Auctionator](https://www.curseforge.com/wow/addons/auctionator) installé, fais un scan à l'hôtel des
-ventes (scan complet, ou simples recherches). Dès que sa base de prix change, l'addon note l'heure, efface
-ses prix en cache et recalcule les routes affichées et le classement des meilleures zones (quelques
-secondes après la fin du scan). Rien à recharger.
+With [Auctionator](https://www.curseforge.com/wow/addons/auctionator) installed, scan at the auction house
+(full scan, or plain searches). As soon as its price database changes, the addon notes the time, clears its
+cached prices and recomputes the routes shown and the best-zone ranking (a few seconds after the scan
+ends). Nothing to reload.
 
-Les info-bulles (bouton **Farm** et points de la carte) indiquent la **date des prix** :
-- Auctionator : heure du dernier scan vu par l'addon (avant le premier, l'âge des prix d'Auctionator) ;
-- Umbral Market : date du relevé contenu dans `Prices_Umbral.lua`.
+### Price dates
 
-## Règles de Blizzard
+The tooltips (**Farm** button and map points) show the **date of the prices**:
 
-L'addon respecte les règles des addons : il ne fait **qu'afficher** des informations. Il n'automatise aucune
-action (déplacement, ciblage, récolte), ne contacte pas internet (c'est impossible en jeu), n'est pas payant
-et son code n'est pas obscurci. Les données externes viennent de bases ouvertes. Wowhead n'est pas aspiré :
-leurs conditions l'interdisent.
+- Auctionator: time of the last scan seen by the addon (before the first one, the age of Auctionator's
+  prices);
+- Forever Profiteer: the date found in its data, or the time of its last update seen in game.
+  `/frf fpinfo` lists the dates found in its data.
 
-## Sessions de farm et historique
+## Blizzard's rules
 
-L'addon mesure ce que tu gagnes vraiment, à partir des événements du jeu (lecture seule) :
+The addon follows the addon rules: it **only displays** information. It automates no action (movement,
+targeting, gathering), does not reach the internet (that is impossible in game), is free and its code is
+not obfuscated. External data comes from open databases. Wowhead is not scraped: its terms forbid it.
 
-- **Début** : au premier butin de farm dans une zone : une récolte (herbe, minerai : reconnue par le sort
-  de récolte lancé), un dépeçage, ou le butin d'un mob tué. Les coffres et autres objets ne comptent pas.
-- **Fin** : quand tu changes de zone, ou après 15 min sans butin. L'heure de fin est celle du **dernier
-  butin** (le trajet vers une autre zone ne compte pas). Un `/reload` ou une reconnexion dans la même zone
-  ne coupe pas la session.
-- **Gardée** seulement avec au moins 5 min (du premier au dernier butin) et 5 butins.
-- **Contenu** : objets reçus (messages « Vous recevez le butin », dans la langue du client) avec leur prix
-  au moment du farm, et l'or ramassé.
+## Farm sessions and history
 
-La fenêtre **Historique** (liste **Farm** > « Historique des sessions », ou `/frf historique`) a deux onglets :
+The addon measures what you really earn, from game events (read only):
 
-- **Sessions** : date, zone, activité (type et cible principale), durée, **or/h à l'époque**, **or/h
-  actuel** (le même butin aux prix d'aujourd'hui) et l'écart. Clic sur un en-tête pour trier, clic droit
-  sur une session pour la supprimer.
-- **Classement** : tes farms (même zone, même activité, même cible) avec le nombre de sessions, le temps
-  total, la meilleure session et la moyenne aux prix actuels.
+- **Start**: at the first farm loot in a zone: a gather (herb, ore: recognised by the gathering spell
+  cast), a skinning, or the loot of a killed mob. Chests and other objects do not count.
+- **End**: when you change zone, or after 15 min without loot. The end time is that of the **last loot**
+  (travel to another zone does not count). A `/reload` or a relog in the same zone does not cut the
+  session.
+- **Kept** only with at least 5 min (from first to last loot) and 5 loots.
+- **Content**: items received (loot messages, in the client language) with their price at farm time, and
+  the gold looted.
+- In dungeons, the game hides some values from addons: those loots are simply ignored.
 
-## Comment la boucle est choisie
+The **History** window (**Farm** dropdown > "Farm session history", `/frf history`, or right click on the
+minimap button) has two tabs:
 
-1. Chaque spawn vaut sa **valeur attendue**. Pour la récolte : chance × quantité × prix de chaque objet du
-   nœud, × part des spawns occupés. Pour un mob : or moyen + Σ chance de drop × prix (+ dépeçage si activé).
-2. Les spawns à moins de 30 yards sont fusionnés.
-3. Autour des coins les plus riches, on essaie des groupes de points de taille croissante. Chaque tournée
-   est construite par enveloppe convexe et insertion la moins chère, puis le 2-opt retire les croisements :
-   la boucle est donc simple.
-4. On retire les points dont le détour coûte plus qu'il ne rapporte, tant que la boucle dure au moins la
-   durée minimale.
-5. Calcul : `durée = distance × 1,25 / vitesse + temps par point`. Un point ne rapporte sa valeur entière
-   que si la boucle dure au moins son temps de réapparition (relevé ForeverDB pour les mobs, 5 min sinon).
-6. On garde la boucle qui maximise l'or par heure.
+- **Sessions**: date, zone, activity (type and main target), duration, **gold/h at the time**, **gold/h
+  now** (the same loot at today's prices) and the difference. Click a header to sort, right-click a session
+  to delete it.
+- **Ranking**: your farms (same zone, same activity, same target) with the number of sessions, total time,
+  best session and average at current prices.
 
-**Meilleures zones** : calculer la vraie boucle de chaque farm de chaque zone prendrait plusieurs minutes.
-Une estimation rapide (les points les plus serrés jusqu'à remplir la durée minimale) classe tous les farms ;
-les 8 meilleures zones de chaque métier ont ensuite leur vraie boucle, et le top 3 vient de ces calculs.
-Les nœuds rares sont corrigés : un seul **Lotus noir** est présent à la fois par zone, et il revient en
-45 min environ (ForeverDB n'a pas de temps de réapparition pour les nœuds).
+## How the loop is chosen
 
-Les distances sont **à vol d'oiseau** (étape 1). Voir `ROADMAP.md` pour l'étape 2 (relief et eau).
+1. Each spawn is worth its **expected value**. For gathering: chance × quantity × price of each item of the
+   node, × share of occupied spawns. For a mob: average gold + Σ drop chance × price (+ skinning if on).
+2. Spawns less than 30 yards apart are merged.
+3. Around the richest spots, groups of points of growing size are tried. Each tour is built by convex hull
+   and cheapest insertion, then 2-opt removes crossings: the loop is therefore simple.
+4. Points whose detour costs more than they earn are removed, as long as the loop still lasts the minimum
+   length.
+5. Calculation: `duration = distance × 1.25 / speed + time per point`. A point only earns its full value if
+   the loop lasts at least its respawn time (ForeverDB record for mobs, 5 min otherwise).
+6. The loop with the best gold per hour is kept.
 
-## Publier une version
+**Best zones**: computing the real loop of every farm of every zone would take several minutes. A quick
+estimate (the tightest points until the minimum length is filled) ranks all farms; the 8 best zones of each
+profession then get their real loop, and the top 3 comes from those. Rare nodes are corrected: only one
+**Black Lotus** is up at a time per zone, and it comes back in about 45 min (ForeverDB has no respawn time
+for nodes).
 
-Le workflow `.github/workflows/release.yml` construit `FarmRouteFinder-<version>.zip` et le met dans les
-**Releases** GitHub. Il vérifie d'abord la syntaxe et lance les tests hors jeu (route, traductions, filtre
-« pour moi », sessions, minicarte, sources de prix, réglages) ; la version du `.toc` suit l'étiquette. Pour publier,
-pousse une étiquette :
+Distances are **straight lines** (step 1). See `ROADMAP.md` (in French) for step 2 (terrain and water).
+
+## Publishing a release
+
+The `.github/workflows/release.yml` workflow builds `NaesFarmFinder-<version>.zip` and attaches it to the
+GitHub **Releases**. It first checks the syntax and runs the offline tests (route, translations, "for me"
+filter, sessions, minimap, price sources, settings); the `.toc` version follows the tag. Run it from the
+**Actions** tab > **Release** > **Run workflow**, giving the version, or push a tag:
 
 ```bash
-git tag v0.9.0
+git tag v1.0.0
 ```
 
 ```bash
-git push origin v0.9.0
+git push origin v1.0.0
 ```
 
-Tu peux aussi le lancer depuis l'onglet **Actions** > **Release** > **Run workflow**, en indiquant la
-version. Si la Release existe déjà, le .zip est remplacé.
+If the release already exists, the .zip is replaced.
 
-## Développement (hors jeu)
+## Development (offline)
 
-Il faut Lua 5.1 et une copie de [forever-db](https://github.com/foreverfraddons/forever-db) (clone git).
+You need Lua 5.1 and a copy of [forever-db](https://github.com/foreverfraddons/forever-db) (git clone).
 
 ```bash
 lua5.1 tools/test_route.lua
 ```
 
 ```bash
-lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+lua5.1 tools/smoke_ingame.lua <path/forever-db> 1412 3
 ```
 
 ```bash
-OPENMAP=1 LOCALE=deDE lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+OPENMAP=1 LOCALE=deDE lua5.1 tools/smoke_ingame.lua <path/forever-db> 1412 3
 ```
 
 ```bash
@@ -253,29 +257,33 @@ lua5.1 tools/test_options.lua
 ```
 
 ```bash
-AUCTIONATOR=1 LEVEL=30 PROFS="Herboristerie:150,Dépeçage:130" lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+AUCTIONATOR=1 LEVEL=30 PROFS="Herboristerie:150,Dépeçage:130" lua5.1 tools/smoke_ingame.lua <path/forever-db> 1412 3
 ```
 
 ```bash
-lua5.1 tools/simulate.lua <chemin/forever-db> 1412
+lua5.1 tools/simulate.lua <path/forever-db> 1412
 ```
 
 ```bash
-lua5.1 tools/simulate.lua <chemin/forever-db> 1412 herb Peacebloom Horde route.svg
+lua5.1 tools/simulate.lua <path/forever-db> 1412 herb Peacebloom Horde route.svg
 ```
 
-- `test_route.lua` : tests du moteur de route (boucle sans croisement, durée minimale, choix de l'amas
-  riche, etc.).
-- `smoke_ingame.lua` : charge tout l'addon avec une API WoW simulée et les vraies données, ouvre la liste,
-  active des routes, fait tourner le calcul et le classement des meilleures zones. Variables : `LOCALE`,
-  `OPENMAP=1`, `AUCTIONATOR=1` (scan simulé), `LEVEL` et `PROFS` (personnage).
-- `test_locale.lua` : mêmes clés et mêmes formats dans les 7 langues.
-- `test_player.lua` : profil du personnage et règles du filtre « pour moi ».
-- `test_sessions.lua` : détection des sessions de farm (récolte, kill, dépeçage, coffre ignoré, changement
-  de zone, pause, seuils) et lignes de l'historique.
-- `test_minimap.lua` : tracé sur la minicarte (découpe au bord, rotation, zoom).
-- `test_options.lua` : page de réglages (3 systèmes d'options, curseurs, recalcul unique, réinitialisation)
-  et position du bouton de la minicarte.
-- `test_prices.lua` : ordre des sources de prix, Forever Profiteer simulé (repli, erreurs, mises à jour).
-- `simulate.lua` : liste les farms d'une carte (`uiMap`), ou calcule une boucle et l'exporte en SVG.
-  Hors jeu, les prix sont approximés (prix marchand × 4).
+- `test_route.lua`: route engine tests (loop without crossings, minimum length, choice of the rich cluster,
+  etc.).
+- `smoke_ingame.lua`: loads the whole addon with a simulated WoW API and the real data, opens the dropdown,
+  turns routes on, runs the calculation and the best-zone ranking. Variables: `LOCALE`, `OPENMAP=1`,
+  `AUCTIONATOR=1` (simulated scan), `LEVEL` and `PROFS` (character).
+- `test_locale.lua`: same keys and same formats in the 7 languages.
+- `test_player.lua`: character profile and "for me" filter rules.
+- `test_sessions.lua`: farm session detection (gather, kill, skinning, ignored chest, zone change, pause,
+  thresholds, hidden dungeon values) and history rows.
+- `test_minimap.lua`: minimap drawing (clipping at the edge, rotation, zoom).
+- `test_options.lua`: settings page (3 options systems, sliders, single recompute, reset) and minimap
+  button position.
+- `test_prices.lua`: price source order, simulated Forever Profiteer (fallback, errors, updates, price date).
+- `simulate.lua`: lists the farms of a map (`uiMap`), or computes a loop and exports it as SVG. Offline,
+  prices are approximated (vendor price × 4).
+
+## License
+
+[MIT](LICENSE). Game data is read in game from ForeverDB (GPL-3.0) and is not part of this addon.
