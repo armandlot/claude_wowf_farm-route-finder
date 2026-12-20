@@ -12,6 +12,17 @@ Coche un farm : l'addon trace **la boucle qui rapporte le plus d'or par heure**,
 6 minutes (réglable), pour ne pas dépasser ~10 changements de couche (layer) par heure. Tu peux cocher
 plusieurs farms : les routes se **superposent**, chacune dans sa couleur, avec leurs estimations sous la liste.
 
+En résumé, l'addon propose aussi :
+
+- le **choix de la zone** dans la liste (ta zone actuelle par défaut) ;
+- les **meilleures zones du moment** : top 3 par métier et pour les mobs ciblés, limité par défaut à ce que
+  ton personnage peut faire (filtre **« pour moi »** : métiers, compétence, niveau) ;
+- la boucle de ta zone sur la **minicarte** ;
+- les **sessions de farm** : ton or/h réel, mesuré pendant que tu farmes, avec un **historique** qui compare
+  l'or/h de l'époque et l'or/h aux prix actuels ;
+- des prix lus en jeu dans **TSM**, **Forever Profiteer** (mis à jour toutes les heures) ou **Auctionator**,
+  avec la date des prix dans les info-bulles.
+
 **Survole un point** de la carte pour voir ce qu'il faut trouver à cet endroit : l'herbe, le filon ou le mob
 (avec son niveau), le numéro de l'arrêt dans la boucle, le gain attendu et le butin possible avec ses
 chances et ses prix.
@@ -27,7 +38,10 @@ zones viennent du jeu.
    points de récolte, les spawns, le dépeçage et les tables de loot de WoW Forever. L'addon la charge
    seulement à l'ouverture de la liste (elle pèse ~60 Mo en mémoire).
 2. Copie le dossier `FarmRouteFinder/` dans le dossier `Interface/AddOns` de ton client WoW Forever.
-3. Optionnel, pour les prix : **TradeSkillMaster** (avec l'appli TSM) et/ou **Auctionator**.
+3. Optionnel, pour les prix : **TradeSkillMaster** (avec l'appli TSM), **Forever Profiteer** (avec son
+   appli de bureau pour des prix EU rafraîchis toutes les heures) et/ou **Auctionator**. Sans eux, l'addon
+   utilise les prix de secours d'Umbral Market livrés dans le zip, puis les prix marchands.
+4. Optionnel : **OpenMap** (carte du monde assemblée), voir plus bas.
 
 ## Utilisation avec OpenMap
 
@@ -172,15 +186,16 @@ Les distances sont **à vol d'oiseau** (étape 1). Voir `ROADMAP.md` pour l'éta
 ## Publier une version
 
 Le workflow `.github/workflows/release.yml` construit `FarmRouteFinder-<version>.zip` et le met dans les
-**Releases** GitHub. Il lance d'abord les tests du moteur de route, et la version du `.toc` suit
-l'étiquette. Pour publier, pousse une étiquette :
+**Releases** GitHub. Il vérifie d'abord la syntaxe et lance les tests hors jeu (route, traductions, filtre
+« pour moi », sessions, minicarte, sources de prix) ; la version du `.toc` suit l'étiquette. Pour publier,
+pousse une étiquette :
 
 ```bash
-git tag v0.3.0
+git tag v0.9.0
 ```
 
 ```bash
-git push origin v0.3.0
+git push origin v0.9.0
 ```
 
 Tu peux aussi le lancer depuis l'onglet **Actions** > **Release** > **Run workflow**, en indiquant la
@@ -207,6 +222,26 @@ lua5.1 tools/test_locale.lua
 ```
 
 ```bash
+lua5.1 tools/test_player.lua
+```
+
+```bash
+lua5.1 tools/test_sessions.lua
+```
+
+```bash
+lua5.1 tools/test_minimap.lua
+```
+
+```bash
+lua5.1 tools/test_prices.lua
+```
+
+```bash
+AUCTIONATOR=1 LEVEL=30 PROFS="Herboristerie:150,Dépeçage:130" lua5.1 tools/smoke_ingame.lua <chemin/forever-db> 1412 3
+```
+
+```bash
 lua5.1 tools/simulate.lua <chemin/forever-db> 1412
 ```
 
@@ -217,6 +252,13 @@ lua5.1 tools/simulate.lua <chemin/forever-db> 1412 herb Peacebloom Horde route.s
 - `test_route.lua` : tests du moteur de route (boucle sans croisement, durée minimale, choix de l'amas
   riche, etc.).
 - `smoke_ingame.lua` : charge tout l'addon avec une API WoW simulée et les vraies données, ouvre la liste,
-  active des routes et fait tourner le calcul.
+  active des routes, fait tourner le calcul et le classement des meilleures zones. Variables : `LOCALE`,
+  `OPENMAP=1`, `AUCTIONATOR=1` (scan simulé), `LEVEL` et `PROFS` (personnage).
+- `test_locale.lua` : mêmes clés et mêmes formats dans les 7 langues.
+- `test_player.lua` : profil du personnage et règles du filtre « pour moi ».
+- `test_sessions.lua` : détection des sessions de farm (récolte, kill, dépeçage, coffre ignoré, changement
+  de zone, pause, seuils) et lignes de l'historique.
+- `test_minimap.lua` : tracé sur la minicarte (découpe au bord, rotation, zoom).
+- `test_prices.lua` : ordre des sources de prix, Forever Profiteer simulé (repli, erreurs, mises à jour).
 - `simulate.lua` : liste les farms d'une carte (`uiMap`), ou calcule une boucle et l'exporte en SVG.
   Hors jeu, les prix sont approximés (prix marchand × 4).
