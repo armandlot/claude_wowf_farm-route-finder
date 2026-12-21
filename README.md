@@ -56,7 +56,8 @@ Known spawns show as small pale dots, the loop as a solid line.
   continent. The **Zone** submenu lets you pick another one (your current zone first, then by continent):
   the map moves there. Browsing the map also changes the dropdown's zone.
 - **Minimap** (on by default): the routes ticked for the zone you are in also show on the minimap, around
-  you: the loop as a solid line, its stops, and the known spawns in pale. The drawing follows the zoom
+  you: the loop as a solid line, its stops as thin hollow circles, and the known spawns as fainter
+  circles, so the minimap's node icons stay visible inside them. The drawing follows the zoom
   (outdoors and indoors), a rotating minimap and square minimaps, and stops at the edge. Turn it off in the
   dropdown ("Show on the minimap") or with `/frf minimap`.
 - **Settings**: *Game Menu > Options > AddOns > Nae's Farm Finder*, the addon's minimap button (left click),

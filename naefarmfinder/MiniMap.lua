@@ -9,11 +9,13 @@ local SIZE = {
   outdoor = { [0] = 466 + 2 / 3, 400, 333 + 1 / 3, 266 + 2 / 3, 200, 133 + 1 / 3 },
   indoor = { [0] = 300, 240, 180, 120, 80, 50 },
 }
+-- rayon (pixels) des cercles : assez large pour voir l'icône du nœud dedans
+local STOP_R, SPAWN_R = 8, 6
 local UPDATE = 0.05 -- secondes entre deux mises à jour
 
 local overlay
-local linePool, dotPool = {}, {}
-local usedLines, usedDots = 0, 0
+local linePool, ringPool = {}, {}
+local usedLines, usedRings = 0, 0
 local elapsed = 0
 
 local function Line()
@@ -28,22 +30,32 @@ local function Line()
   return l
 end
 
-local function Dot()
-  usedDots = usedDots + 1
-  local d = dotPool[usedDots]
-  if not d then
-    d = overlay:CreateTexture(nil, "OVERLAY", nil, 2)
-    d:SetTexture("Interface\\COMMON\\Indicator-Gray")
-    dotPool[usedDots] = d
+-- cercle fin et creux (des segments, sans texture) : les icônes de nœuds de la minicarte restent visibles dedans
+local function Ring(x, y, radius, segments, c, alpha, thick)
+  local step = 2 * math.pi / segments
+  for i = 0, segments - 1 do
+    usedRings = usedRings + 1
+    local l = ringPool[usedRings]
+    if not l then
+      l = overlay:CreateLine(nil, "OVERLAY")
+      l:SetTexture("Interface\\Buttons\\WHITE8X8")
+      l._ring = true
+      ringPool[usedRings] = l
+    end
+    local a1, a2 = i * step, (i + 1) * step
+    l:SetThickness(thick)
+    l:SetColorTexture(c[1], c[2], c[3], alpha)
+    l:SetStartPoint("CENTER", overlay, x + radius * math.cos(a1), y + radius * math.sin(a1))
+    l:SetEndPoint("CENTER", overlay, x + radius * math.cos(a2), y + radius * math.sin(a2))
+    l._c = { x, y }
+    l:Show()
   end
-  d:Show()
-  return d
 end
 
 local function Clear()
   for i = 1, usedLines do linePool[i]:Hide() end
-  for i = 1, usedDots do dotPool[i]:Hide() end
-  usedLines, usedDots = 0, 0
+  for i = 1, usedRings do ringPool[i]:Hide() end
+  usedLines, usedRings = 0, 0
 end
 
 -- coupe le segment AB à la forme de la minicarte (cercle de rayon R, ou carré de demi-côté R) ;
@@ -133,20 +145,21 @@ function MM.Draw()
       -- spawns connus
       for _, p in ipairs(r.all) do
         local x, y = P(p.x * r.mapW, p.y * r.mapH)
-        if Inside(x, y, R - 3, square) then
-          local d = Dot()
-          d:SetSize(6, 6)
-          d:SetVertexColor(c[1], c[2], c[3], 0.4)
-          d:ClearAllPoints()
-          d:SetPoint("CENTER", overlay, "CENTER", x, y)
-        end
+        if Inside(x, y, R - SPAWN_R, square) then Ring(x, y, SPAWN_R, 8, c, 0.35, 1) end
       end
       -- la boucle
       local pts, pos = r.points, {}
       for j, p in ipairs(pts) do pos[j] = { P(p.x, p.y) } end
       for j = 1, #pts do
         local a, b = pos[j], pos[j % #pts + 1]
-        local x1, y1, x2, y2 = MM.Clip(a[1], a[2], b[1], b[2], R - 2, square)
+        -- le trait s'arrête au bord des cercles des arrêts : rien ne passe sur l'icône du nœud
+        local dx, dy = b[1] - a[1], b[2] - a[2]
+        local len = math.sqrt(dx * dx + dy * dy)
+        local x1, y1, x2, y2
+        if len > 2 * STOP_R then
+          local ux, uy = dx / len * STOP_R, dy / len * STOP_R
+          x1, y1, x2, y2 = MM.Clip(a[1] + ux, a[2] + uy, b[1] - ux, b[2] - uy, R - 2, square)
+        end
         if x1 then
           local l = Line()
           l:SetThickness(thick)
@@ -154,13 +167,7 @@ function MM.Draw()
           l:SetStartPoint("CENTER", overlay, x1, y1)
           l:SetEndPoint("CENTER", overlay, x2, y2)
         end
-        if Inside(a[1], a[2], R - 4, square) then
-          local d = Dot()
-          d:SetSize(9, 9)
-          d:SetVertexColor(c[1], c[2], c[3], 1)
-          d:ClearAllPoints()
-          d:SetPoint("CENTER", overlay, "CENTER", a[1], a[2])
-        end
+        if Inside(a[1], a[2], R - STOP_R, square) then Ring(a[1], a[2], STOP_R, 12, c, 0.8, 1.5) end
       end
     end
   end
