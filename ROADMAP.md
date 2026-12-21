@@ -47,6 +47,7 @@ vraies données ForeverDB. La recette en jeu est l'idée n°1 du backlog.
 | v0.10.1 | Correctif : plus d'erreur Lua en donjon (valeurs secrètes du jeu ignorées) |
 | v0.10.2 | Date des prix Forever Profiteer lue dans ses données, commande `/frf fpinfo` |
 | v0.11.0 | Nouveau nom « Nae's Farm Finder » (fichiers `naefarmfinder`), licence MIT, source Umbral Market retirée, README en anglais |
+| v0.11.1 | Minicarte : cercles creux à la place des points pleins (les nœuds restent visibles) |
 
 La suite (étape 2, minicarte, temps réels, publication...) est dans **`BACKLOG.md`**.
 
