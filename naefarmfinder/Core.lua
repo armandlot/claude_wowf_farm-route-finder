@@ -116,6 +116,7 @@ local function Help()
   print(L.HELP_SHOW)
   print(L.HELP_CLEAR)
   print(L.HELP_DETAIL)
+  print(L.HELP_PERF)
 end
 
 -- les commandes s'écrivent en anglais ou en français, quelle que soit la langue du client
@@ -173,6 +174,19 @@ SlashCmdList.FARMROUTEFINDER = function(msg)
     ns.History.Toggle()
   elseif cmd == "detail" then
     ns.MapUI.PrintDetail()
+  elseif cmd == "perf" then
+    local p = ns.Planner.perf
+    ns.Print(string.format(L.PERF_JOBS, p.maxStep, p.maxStepId, p.slowSteps, p.steps))
+    print(string.format(L.PERF_ZONE, p.maxZone, p.maxZoneId, p.syncZones))
+    local up = UpdateAddOnMemoryUsage or (C_AddOns and C_AddOns.UpdateAddOnMemoryUsage)
+    local get = GetAddOnMemoryUsage or (C_AddOns and C_AddOns.GetAddOnMemoryUsage)
+    if up and get then
+      pcall(up)
+      local ok1, me = pcall(get, ADDON)
+      local ok2, db = pcall(get, "ForeverDB")
+      print(string.format(L.PERF_MEM, (ok1 and me or 0) / 1024, (ok2 and db or 0) / 1024))
+    end
+    p.maxStep, p.maxStepId, p.slowSteps, p.steps, p.maxZone, p.maxZoneId, p.syncZones = 0, "", 0, 0, 0, "", 0
   elseif cmd == "fpinfo" then
     local list = ns.Prices.FPStamps()
     if #list == 0 then ns.Print(L.FPINFO_NONE) else ns.Print(L.FPINFO_HEAD) end

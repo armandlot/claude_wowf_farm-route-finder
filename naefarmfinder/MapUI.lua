@@ -302,7 +302,8 @@ local function UpdateInfo()
   local id = ZoneID()
   if not id or not IsZoneMap(id) then info:SetText(""); return end
   local lines = {}
-  local z = ForeverDB and ns.Planner.Zone(id)
+  -- seulement si la zone est déjà prête : sa préparation se fait en tâche de fond avec les routes
+  local z = ForeverDB and ns.Planner.ZoneIfReady(id)
   for i, key in ipairs(Active(id)) do
     local c = COLORS[(i - 1) % #COLORS + 1]
     local hex = string.format("ff%02x%02x%02x", c[1] * 255, c[2] * 255, c[3] * 255)
@@ -343,6 +344,7 @@ function MapUI.Refresh()
   end
   Draw()
   UpdateInfo()
+  if ns.MiniMap and ns.MiniMap.Dirty then ns.MiniMap.Dirty() end
   local o = OM()
   if o and o.version >= 5 and o.RefreshMenuToggles then pcall(o.RefreshMenuToggles) end
 end
@@ -543,12 +545,11 @@ end
 MapUI.ShowBest = ShowBest
 
 -- de nouveaux prix sont arrivés (scan Auctionator) : tout est recalculé, classement compris s'il existait
+-- les routes affichées sont recalculées en tâche de fond (les anciennes restent visibles en attendant) ;
+-- le classement sera refait à la prochaine consultation
 function MapUI.PricesChanged()
-  local had = ns.Planner.Ranking() ~= nil
-  ns.Planner.Invalidate()
+  ns.Planner.PricesChanged()
   MapUI.Refresh()
-  if had then ns.Planner.RequestRanking(MapUI.RankingReady) end
-  MapUI.RankingReady()
 end
 
 function MapUI.RankingReady()

@@ -233,8 +233,33 @@ ns.MapUI.ShowBest(dropdown)
 print("info-bulle avant calcul :"); for _, l in ipairs(TIP) do print("   | " .. l) end
 local t0 = os.clock()
 frames_n = 0
-while runner._shown and frames_n < 1000000 do runner._scripts.OnUpdate(runner); frames_n = frames_n + 1 end
+local worst = 0
+while runner._shown and frames_n < 1000000 do local t = os.clock(); runner._scripts.OnUpdate(runner); worst = math.max(worst, (os.clock() - t) * 1000); frames_n = frames_n + 1 end
+print(string.format("image la plus longue : %.1f ms", worst))
 print(string.format("classement : %d tranches de calcul, %.1f s", frames_n, os.clock() - t0))
+local pf = ns.Planner.perf
+print(string.format("plus longue étape de calcul : %.1f ms (%s), %d étapes de plus de 16 ms sur %d",
+  pf.maxStep, pf.maxStepId, pf.slowSteps, pf.steps))
+-- garde-fou : aucune étape ne doit figer le jeu (une image = 16 ms ; marge pour la machine de test)
+assert(pf.maxStep < 30, "étape de calcul trop longue : " .. pf.maxStep .. " ms")
+-- un point de compétence gagné ne relance pas le classement ; un nouveau farm débloqué, si
+-- (test sur le dépeçage : ses seuils viennent du niveau des mobs)
+local sk
+for _, pr in ipairs(profs) do if pr[1] == "Skinning" or pr[1] == "Dépeçage" then sk = pr end end
+if sk then
+  local rank = sk[2]
+  sk[2] = rank + 1
+  ns.Planner.RequestRanking()
+  assert(not ns.Planner.Busy(), "classement relancé pour un simple point de compétence")
+  sk[2] = 1
+  ns.Planner.RequestRanking()
+  assert(ns.Planner.Busy(), "classement pas relancé alors que des farms ne sont plus accessibles")
+  while runner._shown do runner._scripts.OnUpdate(runner) end
+  sk[2] = rank
+  ns.Planner.RequestRanking()
+  while runner._shown do runner._scripts.OnUpdate(runner) end
+end
+print("classement : relancé seulement quand un farm devient accessible ou ne l'est plus")
 ns.MapUI.ShowBest(dropdown)
 print("info-bulle des meilleures zones :"); for _, l in ipairs(TIP) do print("   | " .. l) end
 assert(#TIP > 8, "classement vide")
@@ -252,8 +277,12 @@ ns.MapUI.Refresh()
 print("routes actives de la carte " .. WorldMapFrame:GetMapID() .. " : " .. table.concat(NaesFarmFinderDB.routes[WorldMapFrame:GetMapID()], ", "))
 if auctionatorCb then
   print("scan Auctionator simulé")
+  local shownMap = WorldMapFrame:GetMapID()
+  local shownKey = NaesFarmFinderDB.routes[shownMap][1]
   auctionatorCb()
   assert(NaesFarmFinderDB.auctionatorSync, "date du scan non notée")
+  assert(ns.Planner.Result(shownMap, shownKey), "route effacée pendant le recalcul des prix")
+  assert(ns.Planner.Busy(), "route pas recalculée après le scan")
   while runner._shown do runner._scripts.OnUpdate(runner) end
   ns.MapUI.ShowBest(dropdown)
   print("info-bulle après le scan :"); for i, l in ipairs(TIP) do if i > #TIP - 5 then print("   | " .. l) end end

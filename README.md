@@ -75,8 +75,13 @@ Known spawns show as small pale dots, the loop as a solid line.
 - **Best zones right now**: hover the **Farm** button to see the top 3 zones per profession (herbalism,
   mining, skinning) and for targeted mobs (elites excluded), in gold per hour. The **Best zones** submenu
   holds the same list: a click opens the zone and draws the route. The ranking is computed in the
-  background (about twenty seconds the first time), then redone every 30 minutes or when you change a
-  setting.
+  background (about twenty seconds the first time), then redone every 30 minutes, when you change a
+  setting, when new prices arrive, or when a farm becomes available to your character (not at every skill
+  point).
+- **Performance**: all calculations run in the background, at most 4 ms per frame, in small steps (no
+  step should take more than a frame). After new prices, the routes shown stay visible while they are
+  recomputed. The minimap is only redrawn when you move, turn or zoom. `/frf perf` shows the longest
+  calculation step and the memory used, if you notice stutters.
 
 Commands can be typed in English or French, whatever the client language. `/nff` works as well as `/frf`.
 
@@ -97,6 +102,7 @@ Commands can be typed in English or French, whatever the client language. `/nff`
 | `/frf button` | `bouton` | show / hide the minimap button |
 | `/frf detail` | | gain details (items, chances, prices and their source) of the routes shown |
 | `/frf fpinfo` | | dates found in Forever Profiteer's data (to check the price date) |
+| `/frf perf` | | performance report: longest calculation steps and memory used |
 | `/frf show` | `afficher` | show / hide the routes |
 | `/frf clear` | `effacer` | remove the routes from the map shown |
 
@@ -274,13 +280,15 @@ lua5.1 tools/simulate.lua <path/forever-db> 1412 herb Peacebloom Horde route.svg
 - `test_route.lua`: route engine tests (loop without crossings, minimum length, choice of the rich cluster,
   etc.).
 - `smoke_ingame.lua`: loads the whole addon with a simulated WoW API and the real data, opens the dropdown,
-  turns routes on, runs the calculation and the best-zone ranking. Variables: `LOCALE`, `OPENMAP=1`,
+  turns routes on, runs the calculation and the best-zone ranking, and fails if a calculation step is long
+  enough to freeze the game. Variables: `LOCALE`, `OPENMAP=1`,
   `AUCTIONATOR=1` (simulated scan), `LEVEL` and `PROFS` (character).
 - `test_locale.lua`: same keys and same formats in the 7 languages.
 - `test_player.lua`: character profile and "for me" filter rules.
 - `test_sessions.lua`: farm session detection (gather, kill, skinning, ignored chest, zone change, pause,
   thresholds, hidden dungeon values) and history rows.
-- `test_minimap.lua`: minimap drawing (clipping at the edge, rotation, zoom).
+- `test_minimap.lua`: minimap drawing (clipping at the edge, rotation, zoom, hollow circles, no redraw
+  while standing still).
 - `test_options.lua`: settings page (3 options systems, sliders, single recompute, reset) and minimap
   button position.
 - `test_prices.lua`: price source order, simulated Forever Profiteer (fallback, errors, updates, price date).

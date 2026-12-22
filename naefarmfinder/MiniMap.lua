@@ -11,12 +11,13 @@ local SIZE = {
 }
 -- rayon (pixels) des cercles : assez large pour voir l'icône du nœud dedans
 local STOP_R, SPAWN_R = 8, 6
-local UPDATE = 0.05 -- secondes entre deux mises à jour
+local UPDATE = 0.05 -- secondes entre deux vérifications (le tracé n'est refait que si quelque chose a bougé)
+local FORCE = 1     -- secondes : tracé refait de toute façon (réglages changés ailleurs)
 
 local overlay
 local linePool, ringPool = {}, {}
 local usedLines, usedRings = 0, 0
-local elapsed = 0
+local elapsed, sinceDraw = 0, 0
 
 local function Line()
   usedLines = usedLines + 1
@@ -112,8 +113,29 @@ local function IsSquare()
   return GetMinimapShape and GetMinimapShape() == "SQUARE"
 end
 
+-- vrai si quelque chose qui change le tracé a bougé depuis le dernier dessin (position, rotation, zoom,
+-- taille, réglages) ; on ne redessine pas une minicarte immobile
+local last = {}
+local dirty = true
+function MM.Dirty() dirty = true end
+function MM.Changed()
+  if dirty then return true end
+  local uiMap = ns.Player.Zone()
+  local px, py = PlayerPos(uiMap or 0)
+  local rot = GetCVar and GetCVar("rotateMinimap") == "1" and GetPlayerFacing and ns.Clean(GetPlayerFacing()) or 0
+  local zoom, w = Minimap:GetZoom() or 0, Minimap:GetWidth()
+  local indoor = IsIndoors and IsIndoors() and true or false
+  if uiMap == last.uiMap and px == last.px and py == last.py and rot == last.rot and zoom == last.zoom
+    and w == last.w and indoor == last.indoor then
+    return false
+  end
+  last.uiMap, last.px, last.py, last.rot, last.zoom, last.w, last.indoor = uiMap, px, py, rot, zoom, w, indoor
+  return true
+end
+
 function MM.Draw()
   if not overlay then return end
+  dirty, sinceDraw = false, 0
   Clear()
   local s = ns.Settings()
   if not s.show or not s.minimap then return end
@@ -189,10 +211,10 @@ function MM.Init()
   overlay:SetAllPoints(Minimap)
   overlay:SetFrameLevel(Minimap:GetFrameLevel() + 5)
   overlay:SetScript("OnUpdate", function(_, dt)
-    elapsed = elapsed + dt
+    elapsed, sinceDraw = elapsed + dt, sinceDraw + dt
     if elapsed < UPDATE then return end
     elapsed = 0
-    MM.Draw()
+    if MM.Changed() or sinceDraw >= FORCE then MM.Draw() end
   end)
   local f = CreateFrame("Frame")
   f:RegisterEvent("ZONE_CHANGED_NEW_AREA")

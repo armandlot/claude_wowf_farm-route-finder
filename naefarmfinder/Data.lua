@@ -10,8 +10,17 @@ Data.KINDS = { "herb", "ore", "skin", "mob" }
 -- rangs ForeverDB : 0 normal, 1 élite, 2 élite rare, 3 boss, 4 rare
 local RARE_RANK = { [2] = true, [3] = true, [4] = true }
 
-local zoneCache = {}
-function Data.ResetCache() zoneCache = {} end
+-- zones préparées gardées en mémoire (1 à 2 Mo chacune) : les plus récentes seulement
+local ZONE_CACHE_MAX = 12
+local zoneCache, zoneOrder = {}, {}
+function Data.ResetCache() zoneCache, zoneOrder = {}, {} end
+-- la zone si elle est déjà préparée, sans calcul
+function Data.Peek(uiMap, faction) return zoneCache[uiMap .. ":" .. tostring(faction)] end
+local function Remember(ck, z)
+  zoneCache[ck] = z
+  zoneOrder[#zoneOrder + 1] = ck
+  while #zoneOrder > ZONE_CACHE_MAX do zoneCache[table.remove(zoneOrder, 1)] = nil end
+end
 
 -- index inverse "pnj -> peaux" de la table `skin` ({ item = { npc, chance, npc, chance, ... } })
 local skinByNpc
@@ -170,7 +179,7 @@ function Data.Zone(D, uiMap, opts)
       for _, f in ipairs(z.farms[kind]) do if not f.skill or f.skill == 0 then f.zoneLv = z.level end end
     end
   end
-  if not opts.noCache then zoneCache[ck] = z end
+  if not opts.noCache then Remember(ck, z) end
   return z
 end
 

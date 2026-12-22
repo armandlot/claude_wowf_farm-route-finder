@@ -21,7 +21,8 @@ local function Region(kind)
     return function() end
   end })
 end
-_G.CreateFrame = function() return Region("frame") end
+FRAMES = {}
+_G.CreateFrame = function() local f = Region("frame"); FRAMES[#FRAMES + 1] = f; return f end
 _G.Minimap = Region("minimap")
 Minimap.GetWidth = function() return 140 end
 local zoom = 0
@@ -132,6 +133,25 @@ for _, l in ipairs(LINES) do
   end
 end
 check(clear, "la boucle s'arrête au bord des cercles (le centre reste libre)")
+
+-- 7) minicarte immobile : pas de nouveau tracé ; le joueur bouge : nouveau tracé
+local overlay
+for _, f in ipairs(FRAMES) do if rawget(f, "OnUpdate") then overlay = f end end
+local draws, realDraw = 0, MM.Draw
+MM.Draw = function() draws = draws + 1; realDraw() end
+overlay.OnUpdate(overlay, 0.06); overlay.OnUpdate(overlay, 0.06)
+draws = 0
+for _ = 1, 10 do overlay.OnUpdate(overlay, 0.06) end
+check(draws == 0, "joueur immobile : aucun nouveau tracé (" .. draws .. ")")
+px = px + 0.001
+overlay.OnUpdate(overlay, 0.06)
+check(draws == 1, "le joueur bouge : un nouveau tracé")
+draws = 0
+for _ = 1, 20 do overlay.OnUpdate(overlay, 0.06) end
+check(draws == 1, "immobile : un tracé de sécurité par seconde (" .. draws .. ")")
+MM.Dirty(); overlay.OnUpdate(overlay, 0.06)
+check(draws == 2, "réglage changé : nouveau tracé")
+MM.Draw = realDraw
 
 print(fails == 0 and "TOUS LES TESTS PASSENT" or (fails .. " ÉCHEC(S)"))
 os.exit(fails == 0 and 0 or 1)
