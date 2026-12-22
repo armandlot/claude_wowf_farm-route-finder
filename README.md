@@ -162,7 +162,9 @@ The addon measures what you really earn, from game events (read only):
 
 - **Start**: at the first farm loot in a zone: a gather (herb, ore: recognised by the gathering spell
   cast), a skinning, or the loot of a killed mob. Chests and other objects do not count.
-- **End**: when you change zone, or after 15 min without loot. The end time is that of the **last loot**
+- **End**: when you leave the zone (the whole zone on the map, such as Desolace or Silithus, not a subzone)
+  for more than 2 minutes, or after 15 min without loot. A short trip into the next zone (border, cave)
+  does not cut the session. The chat message says why the session ended. The end time is that of the **last loot**
   (travel to another zone does not count). A `/reload` or a relog in the same zone does not cut the
   session.
 - **Kept** only with at least 5 min (from first to last loot) and 5 loots.

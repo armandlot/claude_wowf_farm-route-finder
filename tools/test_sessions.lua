@@ -102,16 +102,29 @@ check(cur.items[2447] == 12 and cur.items[2318] == 1 and cur.money == 250, "obje
 lootGuid = "GameObject-0-1-2-3-9999-0003"
 ev("LOOT_OPENED"); ev("CHAT_MSG_LOOT", "Vous recevez le butin : " .. link(5000) .. "."); ev("LOOT_CLOSED")
 check(S.Current().loots == 8 and not S.Current().items[5000], "coffre ignoré")
+-- passage bref dans la zone voisine (frontière, grotte) : la session continue, le butin y compte
+local db = NaesFarmFinderDB
+T = T + 20
+zone = 1413
+ev("ZONE_CHANGED_NEW_AREA")
+check(db.currentSession and #db.sessions == 0, "zone voisine depuis 20 s : session pas coupée")
+herb(); T = T + 20; gt = gt + 20
+check(db.currentSession and db.currentSession.loots == 9, "butin pris juste de l'autre côté de la frontière : compté")
+zone = 1412
+ev("ZONE_CHANGED_NEW_AREA")
+check(db.currentSession and not db.currentSession.away, "retour dans la zone : la session continue")
 local last = S.Current().last
 T = T + 120 -- on traverse pendant 2 minutes, puis on change de zone
 zone = 1413
 ev("ZONE_CHANGED_NEW_AREA")
-local db = NaesFarmFinderDB
-check(#db.sessions == 1 and not db.currentSession, "session enregistrée au changement de zone")
+check(#db.sessions == 0 and db.currentSession, "zone quittée à l'instant : pas encore coupée")
+T = T + 121
+S.Current() -- rappel du minuteur
+check(#db.sessions == 1 and not db.currentSession, "session enregistrée après 2 min hors de la zone")
 local s = db.sessions[1]
 check(s.stop == last, "fin de session = dernier butin, pas le changement de zone")
 check(s.mainKind == "herb" and s.mainName == "Pacifique", "activité principale : herboristerie, Pacifique")
-local value = 12 * 100 + 1 * 50 + 250
+local value = 14 * 100 + 1 * 50 + 250
 check(s.value == value, string.format("valeur à l'époque %d (attendu %d)", s.value, value))
 check(math.abs(s.rate - value / (s.stop - s.start) * 3600) < 0.01, "or/h à l'époque")
 
@@ -120,14 +133,16 @@ sell[2447] = 200
 ns.Prices.Reset()
 local rows = ns.History.SessionRows()
 check(rows[1].now > rows[1]["then"], string.format("or/h actuel %.0f > à l'époque %.0f", rows[1].now, rows[1]["then"]))
-check(math.abs(ns.History.SessionRows()[1].diff - (12 * 100) / value) < 0.001, "écart = hausse de l'herbe seulement")
+check(math.abs(ns.History.SessionRows()[1].diff - (14 * 100) / value) < 0.001, "écart = hausse de l'herbe seulement")
 
 -- 3) trop court : un seul butin puis départ
 herb()
 T = T + 30
 zone = 1412
 ev("ZONE_CHANGED_NEW_AREA")
-check(#db.sessions == 1, "session trop courte non enregistrée")
+T = T + 121
+S.Current()
+check(#db.sessions == 1 and not db.currentSession, "session trop courte non enregistrée")
 
 -- 4) une pause de plus de 15 min coupe la session
 for i = 1, 6 do herb(); T = T + 60; gt = gt + 60 end

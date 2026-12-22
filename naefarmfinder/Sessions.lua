@@ -3,14 +3,16 @@
 --
 -- Une session démarre au premier butin de farm dans une zone : récolte (herbe, minerai), dépeçage, ou
 -- butin d'un mob tué. Les coffres et autres objets du décor ne comptent pas.
--- Elle se termine quand tu changes de zone, ou après 15 min sans butin ; sa fin est l'heure du dernier
--- butin. Elle n'est gardée qu'avec au moins 5 min (du premier au dernier butin) et 5 butins.
+-- Elle se termine quand tu quittes la zone (la grande zone de la carte, pas une sous-zone) pendant plus de
+-- 2 min, ou après 15 min sans butin ; sa fin est l'heure du dernier butin. Un passage bref dans la zone
+-- voisine (frontière, grotte) ne la coupe pas. Elle n'est gardée qu'avec au moins 5 min (du premier au dernier butin) et 5 butins.
 -- Chaque objet est enregistré avec son prix au moment du farm, pour comparer plus tard avec les prix actuels.
 local _, ns = ...
 local S = {}
 ns.Sessions = S
 
 S.GAP = 900        -- secondes sans butin qui terminent une session
+S.AWAY = 120       -- secondes passées hors de la zone qui terminent une session
 S.MIN_TIME = 300   -- durée minimale d'une session gardée
 S.MIN_LOOTS = 5    -- nombre minimal de butins
 S.MAX_KEEP = 500   -- sessions gardées au plus (les plus anciennes partent)
@@ -83,15 +85,23 @@ function S.Rate(s, when)
 end
 
 -- termine la session en cours ; la garde si elle a assez de données
-function S.Finish()
+-- reason = "gap" (pas de butin depuis 15 min) ou "zone" (zone quittée) ; to = la nouvelle zone
+local function Reason(cur, reason, to)
+  if reason == "zone" then return string.format(ns.L.END_ZONE, S.ZoneName(cur.uiMap), S.ZoneName(to)) end
+  if reason == "gap" then return ns.L.END_GAP end
+  return ""
+end
+
+function S.Finish(reason, to)
   local db = DB()
   local cur = db.currentSession
   if not cur then return end
   db.currentSession = nil
+  cur.away = nil
   cur.stop = cur.last
   local dur = cur.stop - cur.start
   if dur < S.MIN_TIME or cur.loots < S.MIN_LOOTS then
-    ns.Print(string.format(ns.L.SESSION_SHORT, S.Duration(dur), cur.loots))
+    ns.Print(string.format(ns.L.SESSION_SHORT, S.Duration(dur), cur.loots) .. Reason(cur, reason, to))
     return
   end
   -- prix encore inconnus au moment du butin (objet pas encore chargé)
@@ -108,16 +118,29 @@ function S.Finish()
   cur.rate = cur.value / dur * 3600
   table.insert(db.sessions, cur)
   while #db.sessions > S.MAX_KEEP do table.remove(db.sessions, 1) end
-  ns.Print(string.format(ns.L.SESSION_SAVED, S.ZoneName(cur.uiMap), S.Duration(dur), ns.Money(cur.rate)))
+  ns.Print(string.format(ns.L.SESSION_SAVED, S.ZoneName(cur.uiMap), S.Duration(dur), ns.Money(cur.rate))
+    .. Reason(cur, reason, to))
   if S.onChange then S.onChange() end
 end
 
 -- la session en cours, terminée d'abord si elle a expiré (pause trop longue ou autre zone)
+-- la session en cours, après avoir vérifié qu'elle n'est pas finie (15 min sans butin, ou zone quittée
+-- depuis plus de S.AWAY secondes)
 function S.Current()
   local cur = DB().currentSession
-  if cur and (Now() - cur.last > S.GAP or (ns.Player.Zone() and ns.Player.Zone() ~= cur.uiMap)) then
-    S.Finish()
-    cur = nil
+  if not cur then return nil end
+  local now = Now()
+  if now - cur.last > S.GAP then S.Finish("gap"); return nil end
+  local z = ns.Player.Zone()
+  if z and z ~= cur.uiMap then
+    if not cur.away then
+      cur.away = now
+      -- revérifier quand le délai sera passé, même sans autre événement
+      if C_Timer and C_Timer.After then C_Timer.After(S.AWAY + 1, function() S.Current() end) end
+    end
+    if now - cur.away >= S.AWAY then S.Finish("zone", z); return nil end
+  elseif z then
+    cur.away = nil -- revenu dans la zone : la session continue
   end
   return cur
 end
