@@ -48,6 +48,8 @@ vraies données ForeverDB. La recette en jeu est l'idée n°1 du backlog.
 | v0.10.2 | Date des prix Forever Profiteer lue dans ses données, commande `/frf fpinfo` |
 | v0.11.0 | Nouveau nom « Nae's Farm Finder » (fichiers `naefarmfinder`), licence MIT, source Umbral Market retirée, README en anglais |
 | v0.11.1 | Minicarte : cercles creux à la place des points pleins (les nœuds restent visibles) |
+| v0.11.2 | Sessions : un passage bref dans la zone voisine ne coupe plus la session, raison de fin affichée |
+| v0.12.0 | Freezes corrigés (calculs découpés, classement relancé seulement si un farm devient accessible, minicarte redessinée si on bouge), `/frf perf` |
 
 La suite (étape 2, minicarte, temps réels, publication...) est dans **`BACKLOG.md`**.
 
