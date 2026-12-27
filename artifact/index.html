@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur de crafts</title>
+<meta name="claude:search" content="Calculateur de rentabilité des métiers de WoW Forever : un onglet par métier de fabrication liste ses recettes, le joueur note les prix relevés à l'hôtel des ventes, et la page dit s'il vaut mieux vendre les composants ou fabriquer l'objet et le revendre. Elle compte la commission, le dépôt et les composants vendus par les marchands, avec un onglet de réglages et l'import des prix en JSON. Style tableau de bord sombre et or, façon hôtel des ventes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4fb,#120d18);--card:light-dark(#fff,#1d1626);--ink:light-dark(#1a1320,#efe9f5);--mute:light-dark(#5d5466,#a99db6);
+--line:light-dark(#e2dceb,#33293f);--band:#2a1438;--gold:#ffd100;--goldInk:light-dark(#8a6300,#ffd100);
+--good:light-dark(#0b7a3b,#4ee08a);--bad:light-dark(#b3261e,#ff7a70);--blue:light-dark(#0062c4,#5aa9ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:#f3eaff;padding-top:22px}
+header h1{font-size:clamp(30px,4.5vw,46px);color:var(--gold)}
+header p{margin:6px 0 14px;color:#cdbfe0;max-width:70ch}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav a{flex:none;color:#e6dbf5;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a small{font-weight:400;opacity:.7}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding-top:22px;padding-bottom:40px}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;margin-bottom:22px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.best{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;cursor:pointer;background:none;border:0;padding:0;text-align:start;color:inherit;font:inherit}
+.bar i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--good);display:block}
+.bar.neg i{background:var(--bad)}
+.empty{color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+input[type=checkbox]{min-height:0;width:20px;height:20px}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}
+button{background:var(--band);color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:end;white-space:nowrap}
+tr.r{cursor:pointer}
+tr.r:hover{background:light-dark(#f1ecf8,#241b2f)}
+tr.d>td{background:light-dark(#faf8fd,#181220);padding:14px 10px 18px}
+.q0{color:light-dark(#6b6b6b,#9d9d9d)}.q1{color:var(--ink)}.q2{color:light-dark(#127a00,#1eff00)}.q3{color:var(--blue)}.q4{color:light-dark(#7a2fc2,#c77dff)}.q5{color:light-dark(#b35900,#ff8000)}
+.sk{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;border-radius:6px;background:light-dark(#eee,#2c2335)}
+.c-o{color:#e06a00}.c-y{color:light-dark(#9a7d00,#ffe14a)}.c-g{color:var(--good)}.c-x{color:var(--mute)}
+.v{font-weight:700;white-space:nowrap}.v .money span{color:inherit}.v.pos{color:var(--good)}.v.neg{color:var(--bad)}
+.tag{font-size:13px;padding:2px 8px;border-radius:20px;white-space:nowrap;font-weight:600}
+.t-craft{background:light-dark(#d9f5e3,#123d25);color:var(--good)}
+.t-sell{background:light-dark(#fde2df,#47181a);color:var(--bad)}
+.t-miss{background:light-dark(#eee,#2c2335);color:var(--mute)}
+.money .g{color:var(--goldInk)}.money .s{color:light-dark(#6d7680,#c0c8d0)}.money .c{color:light-dark(#a0522d,#e39a63)}
+.det{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.det{grid-template-columns:minmax(0,1fr)}}
+.lines{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center}
+.ln .sub{font-size:13px;color:var(--mute)}
+.ln input{width:100%}
+.calc div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.calc .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+footer{color:var(--mute);font-size:14px;padding-bottom:30px}
+footer a,.panel a{color:var(--blue)}
+#status{font-size:14px;color:#cdbfe0;margin-inline-start:auto;align-self:center;padding:0 6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr.r{display:grid;padding-block:10px}.stack tr.r td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr.d{display:block}.stack tr.d>td{display:block}.ln{grid-template-columns:minmax(0,1fr) 120px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack tr.r td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <h1>Calculateur de crafts</h1>
+  <p>Note les prix relevés à l'hôtel des ventes : chaque recette dit s'il vaut mieux vendre ses composants ou fabriquer l'objet et le revendre, commission, dépôt et composants des marchands compris.</p>
+  <nav id="tabs"><span id="status">Chargement des recettes…</span></nav>
+</header>
+<main class="band" id="view"><p class="empty">Chargement des recettes…</p></main>
+<footer class="band">
+  Recettes et prix marchands : <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>. Noms français : ForeverDB. Les prix de l'hôtel des ventes sont ceux que tu saisis.
+</footer>
+<script>
+{
+const PROFS=[["alchemy","Alchimie"],["blacksmithing","Forge"],["engineering","Ingénierie"],["leatherworking","Travail du cuir"],["tailoring","Couture"],["enchanting","Enchantement"],["cooking","Cuisine"],["first-aid","Secourisme"],["mining","Minage"]];
+const SLUG={alchemy:"alchimie",blacksmithing:"forge",engineering:"ingenierie",leatherworking:"cuir",tailoring:"couture",enchanting:"enchantement",cooking:"cuisine","first-aid":"secourisme",mining:"minage"};
+const DUR={12:1,24:2,48:4};
+const DEF={ah:"faction",cut:{faction:5,neutral:15},dep:{faction:15,neutral:75},dur:12,chance:70,reagents:"sell",buyVendor:true,minProfit:0,skill:{},canOnly:false,pricedOnly:false,sort:"profit"};
+const LSK="craftcalc.v1";
+let D=null, S={prices:{},ts:{},vend:{},cfg:structuredClone(DEF),saved:0};
+let tab="alchemy", open=new Set(), q="", db=null, uid=null, saveT=0;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cfg=()=>S.cfg;
+
+/* ---------- argent ---------- */
+function money(c){
+  if(c==null||isNaN(c))return '<span class="empty">—</span>';
+  const neg=c<0;c=Math.round(Math.abs(c));
+  const g=Math.floor(c/10000),s=Math.floor(c/100)%100,k=c%100,p=[];
+  if(g)p.push(`<span class="g">${g} po</span>`);
+  if(s||(g&&k))p.push(`<span class="s">${s} pa</span>`);
+  if(k||!p.length)p.push(`<span class="c">${k} pc</span>`);
+  return `<span class="money">${neg?"−":""}${p.join(" ")}</span>`;
+}
+function moneyTxt(c){
+  if(c==null)return "";
+  c=Math.round(c);const g=Math.floor(c/10000),s=Math.floor(c/100)%100,k=c%100,p=[];
+  if(g)p.push(g+"po");if(s)p.push(s+"pa");if(k||!p.length)p.push(k+"pc");return p.join(" ");
+}
+// "1po 20pa 5pc", "1g20s", "35pa", "1,25" (= po)
+function parse(t){
+  t=String(t).trim().toLowerCase();if(!t)return null;
+  let tot=0,hit=false;const re=/(\d+(?:[.,]\d+)?)\s*(po|g|pa|s|pc|c)?/g;let m;
+  while((m=re.exec(t))){hit=true;const n=parseFloat(m[1].replace(",","."));const u=m[2]||"po";
+    tot+=n*(u==="po"||u==="g"?10000:u==="pa"||u==="s"?100:1);}
+  return hit?Math.round(tot):null;
+}
+
+/* ---------- objets ---------- */
+const it=id=>D.items[id]||[String(id),String(id),1,0,0];
+const nm=id=>it(id)[0];
+const qual=id=>it(id)[2];
+const vSell=id=>S.vend[id]?.sell??it(id)[3];
+const vBuy=id=>{const o=S.vend[id];if(o&&o.buy!=null)return o.buy;return it(id)[4]?it(id)[3]*4:null};
+const isVendor=id=>vBuy(id)!=null;
+const cut=()=>cfg().cut[cfg().ah]/100;
+function deposit(id){return vSell(id)*cfg().dep[cfg().ah]/100*DUR[cfg().dur]}
+function depLoss(id){const p=Math.max(.05,cfg().chance/100);return deposit(id)*(1/p-1)}
+// revente nette d'une unité à l'HV
+function ahNet(id){const p=S.prices[id];if(p==null)return null;return p*(1-cut())-depLoss(id)}
+// meilleure façon de se débarrasser d'une unité
+function sellBest(id){
+  const a=ahNet(id),v=vSell(id);
+  if(a==null)return v>0?{v,how:"marchand",partial:true}:null;
+  return a>=v?{v:a,how:"HV"}:{v,how:"marchand"};
+}
+// valeur d'une unité de composant
+function reagent(id){
+  if(cfg().buyVendor&&isVendor(id))return{v:vBuy(id),how:"acheté au marchand"};
+  if(cfg().reagents==="buy"){const p=S.prices[id];return p==null?null:{v:p,how:"acheté à l'HV"}}
+  const s=sellBest(id);if(!s||s.partial)return null;
+  return{v:s.v,how:s.how==="HV"?"revente HV":"vente marchand"};
+}
+function calc(r){
+  const [prof,prod,qty,rg]=r;let cost=0,miss=[];
+  for(const [id,n] of rg){const x=reagent(id);if(!x)miss.push(id);else cost+=x.v*n}
+  const rmiss=miss.length;
+  const out=sellBest(prod);
+  if(!out||out.partial)miss.push(prod);
+  const value=out?out.v*qty:null;
+  const profit=miss.length?null:value-cost;
+  return{cost:rmiss?null:cost,value,profit,miss,how:out?.how};
+}
+function color(r){const s=cfg().skill[r[0]];if(s==null||s==="")return"";if(s<r[4])return"c-x";if(s<r[5])return"c-o";if(s<(r[5]+r[6])/2)return"c-y";if(s<r[6])return"c-g";return"c-x"}
+function verdict(c){
+  if(c.profit==null)return`<span class="tag t-miss">${c.miss.length} prix manquant${c.miss.length>1?"s":""}</span>`;
+  return c.profit>cfg().minProfit?'<span class="tag t-craft">Crafter</span>':'<span class="tag t-sell">Vendre les composants</span>';
+}
+
+/* ---------- sauvegarde ---------- */
+function save(){
+  S.saved=Date.now();
+  try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{if(!db||!uid)return;try{await db.doc(`data/users/${uid}/state`).set(JSON.parse(JSON.stringify(S)));status("Enregistré")}catch(e){status("Enregistré sur cet appareil seulement")}},800);
+}
+function adopt(x){if(!x||typeof x!=="object")return;S={prices:x.prices||{},ts:x.ts||{},vend:x.vend||{},cfg:Object.assign(structuredClone(DEF),x.cfg||{}),saved:x.saved||0};S.cfg.cut=Object.assign({},DEF.cut,S.cfg.cut);S.cfg.dep=Object.assign({},DEF.dep,S.cfg.dep);S.cfg.skill=S.cfg.skill||{}}
+function status(t){const e=$("status");if(e)e.textContent=t}
+function setPrice(id,c){if(c==null)delete S.prices[id];else{S.prices[id]=c;S.ts[id]=Date.now()}save()}
+
+/* ---------- rendu ---------- */
+function nav(){
+  const n={};for(const r of D.recipes)n[r[0]]=(n[r[0]]||0)+1;
+  $("tabs").innerHTML=PROFS.filter(([k])=>n[k]).map(([k,l])=>`<a href="#${SLUG[k]}" ${tab===k?'aria-current="page"':""}>${l} <small>${n[k]}</small></a>`).join("")+`<a href="#reglages" ${tab==="cfg"?'aria-current="page"':""}>Réglages</a><span id="status"></span>`;
+}
+function list(){
+  const sk=cfg().skill[tab];
+  let rs=D.recipes.map((r,i)=>({r,i,c:calc(r)})).filter(x=>x.r[0]===tab);
+  if(q){const t=q.toLowerCase();rs=rs.filter(x=>nm(x.r[1]).toLowerCase().includes(t)||x.r[3].some(([id])=>nm(id).toLowerCase().includes(t)))}
+  if(cfg().canOnly&&sk!=null&&sk!=="")rs=rs.filter(x=>x.r[4]<=sk);
+  if(cfg().pricedOnly)rs=rs.filter(x=>x.c.profit!=null);
+  const s=cfg().sort;
+  rs.sort((a,b)=>s==="skill"?a.r[4]-b.r[4]:s==="name"?nm(a.r[1]).localeCompare(nm(b.r[1])):(b.c.profit??-1e15)-(a.c.profit??-1e15)||a.r[4]-b.r[4]);
+  return rs;
+}
+function bestHTML(){
+  const all=D.recipes.map((r,i)=>({r,i,c:calc(r)})).filter(x=>x.r[0]===tab&&x.c.profit!=null).sort((a,b)=>b.c.profit-a.c.profit);
+  if(!all.length)return`<p class="empty">Aucune recette n'a encore tous ses prix. Ouvre une recette ci-dessous et note le prix de l'objet et de ses composants : le classement apparaît ici.</p>`;
+  const top=all.slice(0,8),mx=Math.max(...top.map(x=>Math.abs(x.c.profit)),1);
+  return top.map(x=>`<button class="bar ${x.c.profit<0?"neg":""}" data-go="${x.i}"><span class="q${qual(x.r[1])}">${esc(nm(x.r[1]))}${x.r[2]>1?" ×"+x.r[2]:""}</span><span class="v ${x.c.profit>=0?"pos":"neg"}">${money(x.c.profit)}</span><i style="width:${Math.max(3,Math.abs(x.c.profit)/mx*100)}%"></i></button>`).join("");
+}
+function rowCells(x){
+  const {r,c}=x;
+  return `<td><span class="q${qual(r[1])}">${esc(nm(r[1]))}</span>${r[2]>1?` <span class="note">×${r[2]}</span>`:""}${r[7]?' <span class="note">· plan</span>':""}</td>
+<td><span class="sk ${color(r)}">${r[4]}</span></td>
+<td class="n">${money(c.value)}</td><td class="n">${money(c.cost)}</td>
+<td class="n"><span class="v ${c.profit==null?"":c.profit>=0?"pos":"neg"}">${money(c.profit)}</span></td><td>${verdict(c)}</td>`;
+}
+function detHTML(i){
+  const r=D.recipes[i],[prof,prod,qty,rg]=r;
+  const line=(id,n,role)=>{
+    const vend=role==="r"&&cfg().buyVendor&&isVendor(id);
+    const inp=vend?`<span class="note">Marchand : ${money(vBuy(id))}</span>`:`<input id="p-${i}-${id}" data-id="${id}" inputmode="decimal" placeholder="prix HV / unité" value="${esc(moneyTxt(S.prices[id]))}" aria-label="Prix HV de ${esc(nm(id))}">`;
+    return `<div class="ln"><div><span class="q${qual(id)}">${n>1?n+" × ":""}${esc(nm(id))}</span><div class="sub">${vSell(id)>0?"Marchand reprend "+money(vSell(id)):"Invendable au marchand"}${vend?"":S.ts[id]?" · noté le "+new Date(S.ts[id]).toLocaleDateString("fr-FR"):""}</div></div>${inp}</div>`;
+  };
+  return `<div class="det"><div class="lines"><h3>Objet fabriqué${qty>1?" (×"+qty+" par craft)":""}</h3>${line(prod,1,"p")}<h3 style="margin-top:8px">Composants</h3>${rg.map(([id,n])=>line(id,n,"r")).join("")}<p class="note">Saisie : « 1po 20pa 5pc », « 35pa » ou « 1,25 » (= po). Un prix sert dans toutes les recettes.</p></div><div class="calc" id="calc-${i}">${calcHTML(i)}</div></div>`;
+}
+function calcHTML(i){
+  const r=D.recipes[i],[prof,prod,qty,rg]=r,c=calc(r);
+  const p=S.prices[prod];
+  let h=`<h3>Calcul</h3>`;
+  if(p!=null){
+    h+=`<div><span>Prix HV ×${qty}</span>${money(p*qty)}</div><div><span>Commission ${cfg().cut[cfg().ah]} %</span>${money(-p*cut()*qty)}</div><div><span>Dépôt perdu en moyenne</span>${money(-depLoss(prod)*qty)}</div><div><span>Revente nette HV</span>${money(ahNet(prod)*qty)}</div>`;
+  }
+  h+=`<div><span>Vente au marchand</span>${money(vSell(prod)*qty)}</div>`;
+  h+=`<div class="tot"><span>Valeur de l'objet${c.how?" ("+c.how+")":""}</span>${money(c.value)}</div>`;
+  for(const [id,n] of rg){const x=reagent(id);h+=`<div><span>${n} × ${esc(nm(id))}${x?` <span class="note">${x.how}</span>`:""}</span>${x?money(-x.v*n):'<span class="empty">prix ?</span>'}</div>`}
+  h+=`<div class="tot"><span>${cfg().reagents==="buy"?"Coût des composants":"Valeur des composants vendus"}</span>${c.cost==null?'<span class="empty">incomplet</span>':money(-c.cost)}</div>`;
+  h+=`<div class="tot"><span>Gain à crafter</span><span class="v ${c.profit==null?"":c.profit>=0?"pos":"neg"}">${money(c.profit)}</span></div><p>${verdict(c)}</p>`;
+  return h;
+}
+function profView(){
+  const lbl=PROFS.find(p=>p[0]===tab)[1],rs=list(),sk=cfg().skill[tab]??"";
+  $("view").innerHTML=`<div class="top"><section class="panel"><h2>Les plus rentables en ${esc(lbl.toLowerCase())}</h2><div class="best" id="best">${bestHTML()}</div></section>
+<section class="panel"><h2>Comment ça marche</h2><p class="note" style="margin:0">Ouvre une recette et note le prix unitaire de l'objet et de ses composants à l'hôtel des ventes ${cfg().ah==="faction"?"de ta faction":"neutre"}. Le gain compare la revente nette de l'objet (commission ${cfg().cut[cfg().ah]} %, dépôt perdu ${100-cfg().chance} % du temps) à ce que rapporteraient ses composants vendus${cfg().buyVendor?" ; les composants des marchands (fioles, fils…) comptent à leur prix d'achat":""}. Tout se règle dans <a href="#reglages">Réglages</a>.</p></section></div>
+<div class="controls"><label>Rechercher<input id="q" type="search" value="${esc(q)}" placeholder="objet ou composant"></label>
+<label>Ma compétence<input id="sk" type="number" min="0" max="375" value="${esc(sk)}" style="width:110px"></label>
+<label>Trier par<select id="sort"><option value="profit">Gain</option><option value="skill">Compétence</option><option value="name">Nom</option></select></label>
+<label class="chk"><input type="checkbox" id="can" ${cfg().canOnly?"checked":""}>Recettes à ma portée</label>
+<label class="chk"><input type="checkbox" id="pri" ${cfg().pricedOnly?"checked":""}>Prix complets seulement</label></div>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Recette</th><th>Compét.</th><th class="n">Objet vaut</th><th class="n">Composants</th><th class="n">Gain</th><th>Conseil</th></tr></thead><tbody>${rs.map(x=>`<tr class="r" id="r-${x.i}" data-i="${x.i}" tabindex="0" aria-expanded="${open.has(x.i)}">${rowCells(x)}</tr>${open.has(x.i)?`<tr class="d" id="d-${x.i}"><td colspan="6">${detHTML(x.i)}</td></tr>`:""}`).join("")}</tbody></table></div>
+${rs.length?"":'<p class="empty">Aucune recette ne correspond aux filtres.</p>'}
+${tab==="enchanting"?`<p class="note">Seules les recettes qui fabriquent un objet (baguettes, huiles…) sont listées : les enchantements d'équipement ne se revendent pas à l'hôtel des ventes.</p>`:""}`;
+  $("sort").value=cfg().sort;
+}
+function refreshAfterPrice(id){
+  // met à jour les lignes concernées sans reconstruire les champs
+  D.recipes.forEach((r,i)=>{
+    if(r[0]!==tab)return;
+    if(r[1]!==id&&!r[3].some(x=>x[0]===id))return;
+    const tr=$("r-"+i);if(tr)tr.innerHTML=rowCells({r,i,c:calc(r)});
+    const cl=$("calc-"+i);if(cl)cl.innerHTML=calcHTML(i);
+  });
+  const b=$("best");if(b)b.innerHTML=bestHTML();
+  document.querySelectorAll(`input[data-id="${id}"]`).forEach(e=>{if(e!==document.activeElement)e.value=moneyTxt(S.prices[id])});
+}
+function cfgView(){
+  const c=cfg();
+  const vendIds=Object.keys(D.items).map(Number).filter(id=>it(id)[4]||S.vend[id]).sort((a,b)=>nm(a).localeCompare(nm(b)));
+  const priced=Object.keys(S.prices).map(Number).sort((a,b)=>(S.ts[b]||0)-(S.ts[a]||0));
+  $("view").innerHTML=`<h2 style="font-size:34px;margin-bottom:16px">Réglages</h2>
+<div class="grid2">
+<section class="panel"><h2>Hôtel des ventes</h2>
+<label>Hôtel des ventes utilisé<select id="c-ah"><option value="faction">Alliance ou Horde</option><option value="neutral">Neutre (Blackwater)</option></select></label>
+<div class="grid2" style="gap:10px;margin-top:10px">
+<label>Commission faction (%)<input id="c-cutf" type="number" step="0.5" min="0" max="100" value="${c.cut.faction}"></label>
+<label>Commission neutre (%)<input id="c-cutn" type="number" step="0.5" min="0" max="100" value="${c.cut.neutral}"></label>
+<label>Dépôt faction (% du prix marchand, 12 h)<input id="c-depf" type="number" step="1" min="0" max="500" value="${c.dep.faction}"></label>
+<label>Dépôt neutre (% du prix marchand, 12 h)<input id="c-depn" type="number" step="1" min="0" max="500" value="${c.dep.neutral}"></label>
+<label>Durée de mise en vente<select id="c-dur"><option value="12">12 h</option><option value="24">24 h (dépôt ×2)</option><option value="48">48 h (dépôt ×4)</option></select></label>
+<label>Chance de vendre une offre (%)<input id="c-ch" type="number" step="5" min="5" max="100" value="${c.chance}"></label></div>
+<p class="note">Valeurs de départ : celles de WoW Classic, à vérifier en jeu. Le dépôt est rendu si l'objet se vend ; s'il expire, il est perdu et l'objet est remis en vente.</p></section>
+<section class="panel"><h2>Calcul</h2>
+<label>Les composants valent<select id="c-rg"><option value="sell">Ce qu'ils rapporteraient vendus (je les ai déjà)</option><option value="buy">Leur prix à l'HV (je les achète)</option></select></label>
+<label class="chk"><input type="checkbox" id="c-bv" ${c.buyVendor?"checked":""}>Compter les composants des marchands à leur prix d'achat</label>
+<label>Gain minimum pour conseiller de crafter<input id="c-min" inputmode="decimal" value="${esc(moneyTxt(c.minProfit))}"></label>
+<h2 style="margin-top:16px">Mes compétences</h2><div class="grid2" style="gap:10px">${PROFS.map(([k,l])=>`<label>${l}<input id="c-sk-${k}" data-sk="${k}" type="number" min="0" max="375" value="${esc(c.skill[k]??"")}"></label>`).join("")}</div></section>
+<section class="panel"><h2>Composants des marchands</h2><p class="note">Prix d'achat estimés à 4 × le prix de reprise. Corrige-les si le marchand affiche autre chose ; vide = valeur estimée.</p>
+<label>Filtrer<input id="vq" type="search" placeholder="fiole, fil, flux…"></label>
+<div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:8px"><table><thead><tr><th>Objet</th><th class="n">Achat</th></tr></thead><tbody id="vt">${vendIds.map(id=>`<tr data-n="${esc(nm(id).toLowerCase())}"><td class="q${qual(id)}">${esc(nm(id))}</td><td class="n"><input id="vb-${id}" data-vb="${id}" inputmode="decimal" style="width:130px" placeholder="${esc(moneyTxt(it(id)[4]?it(id)[3]*4:null))}" value="${esc(S.vend[id]?.buy!=null?moneyTxt(S.vend[id].buy):"")}"></td></tr>`).join("")}</tbody></table></div></section>
+<section class="panel"><h2>Mes prix (${priced.length})</h2>
+<div class="scroll" style="max-height:300px;overflow-y:auto"><table><tbody>${priced.map(id=>`<tr><td class="q${qual(id)}">${esc(nm(id))}</td><td class="n">${money(S.prices[id])}</td><td class="n note">${S.ts[id]?new Date(S.ts[id]).toLocaleDateString("fr-FR"):""}</td><td><button class="ghost" data-del="${id}" aria-label="Effacer le prix de ${esc(nm(id))}">Effacer</button></td></tr>`).join("")||'<tr><td class="empty">Aucun prix noté pour l\'instant.</td></tr>'}</tbody></table></div>
+<h2 style="margin-top:16px">Importer / exporter</h2>
+<p class="note">Format JSON : <code>{"prices":{"2589":120,…}}</code>, en pièces de cuivre par unité, clé = id de l'objet. L'export de l'addon utilisera ce format.</p>
+<textarea id="io" placeholder='{"prices":{"2589":120}}'></textarea>
+<div class="controls" style="margin-top:8px"><button id="imp">Importer</button><button class="ghost" id="exp">Copier mes prix</button><button class="ghost" id="clr">Effacer tous les prix</button></div><p class="note" id="iomsg"></p></section>
+</div>`;
+  $("c-ah").value=c.ah;$("c-dur").value=String(c.dur);$("c-rg").value=c.reagents;
+}
+function render(){if(!D)return;nav();tab==="cfg"?cfgView():profView()}
+function route(){
+  const h=location.hash.slice(1);
+  if(h==="reglages")tab="cfg";else{const k=Object.keys(SLUG).find(k=>SLUG[k]===h);if(k)tab=k}
+  open=new Set();render();
+}
+
+/* ---------- événements ---------- */
+document.addEventListener("click",e=>{
+  const go=e.target.closest("[data-go]");
+  if(go){const i=+go.dataset.go;open.add(i);profView();$("r-"+i)?.scrollIntoView({block:"center"});return}
+  const tr=e.target.closest("tr.r");
+  if(tr&&!e.target.closest("input,button,a")){const i=+tr.dataset.i;open.has(i)?open.delete(i):open.add(i);profView();$("r-"+i)?.focus();return}
+  const del=e.target.closest("[data-del]");if(del){setPrice(+del.dataset.del,null);cfgView();return}
+  if(e.target.id==="clr"){$("iomsg").textContent="Clique encore pour confirmer : tous les prix seront effacés.";e.target.id="clr2";return}
+  if(e.target.id==="clr2"){S.prices={};S.ts={};save();cfgView();return}
+  if(e.target.id==="exp"){const t=JSON.stringify({prices:S.prices});$("io").value=t;navigator.clipboard?.writeText(t).then(()=>$("iomsg").textContent="Prix copiés.",()=>$("iomsg").textContent="Copie refusée : sélectionne le texte ci-dessus.");return}
+  if(e.target.id==="imp"){
+    try{const x=JSON.parse($("io").value);const p=x.prices||x;let n=0;const now=Date.now();
+      for(const [k,v] of Object.entries(p)){const id=parseInt(k,10),c=Number(v);if(id>0&&isFinite(c)&&c>=0){S.prices[id]=Math.round(c);S.ts[id]=x.ts?.[k]?x.ts[k]*1000:now;n++}}
+      save();cfgView();$("iomsg").textContent=`${n} prix importés.`}catch(err){$("iomsg").textContent="Texte illisible : colle un JSON comme l'exemple."}
+  }
+});
+document.addEventListener("keydown",e=>{const tr=e.target.closest?.("tr.r");if(tr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tr.click()}});
+document.addEventListener("change",e=>{
+  const t=e.target,c=cfg();
+  if(t.dataset.id){const id=+t.dataset.id,v=parse(t.value);setPrice(id,v);t.value=moneyTxt(v);refreshAfterPrice(id);return}
+  if(t.dataset.vb){const id=+t.dataset.vb,v=parse(t.value);if(v==null)delete S.vend[id];else S.vend[id]={buy:v};save();return}
+  if(t.dataset.sk){const v=t.value===""?undefined:+t.value;if(v==null)delete c.skill[t.dataset.sk];else c.skill[t.dataset.sk]=v;save();return}
+  const num=x=>Math.max(0,parseFloat(x)||0);
+  switch(t.id){
+    case"sk":if(t.value==="")delete c.skill[tab];else c.skill[tab]=+t.value;break;
+    case"sort":c.sort=t.value;break;case"can":c.canOnly=t.checked;break;case"pri":c.pricedOnly=t.checked;break;
+    case"c-ah":c.ah=t.value;break;case"c-cutf":c.cut.faction=num(t.value);break;case"c-cutn":c.cut.neutral=num(t.value);break;
+    case"c-depf":c.dep.faction=num(t.value);break;case"c-depn":c.dep.neutral=num(t.value);break;
+    case"c-dur":c.dur=+t.value;break;case"c-ch":c.chance=Math.min(100,Math.max(5,num(t.value)));break;
+    case"c-rg":c.reagents=t.value;break;case"c-bv":c.buyVendor=t.checked;break;
+    case"c-min":c.minProfit=parse(t.value)||0;t.value=moneyTxt(c.minProfit);break;
+    default:return;
+  }
+  save();if(tab!=="cfg")profView();
+});
+let qT=0;
+document.addEventListener("input",e=>{
+  if(e.target.id==="q"){clearTimeout(qT);qT=setTimeout(()=>{q=e.target.value;profView();const el=$("q");el.focus();el.setSelectionRange(q.length,q.length)},250)}
+  if(e.target.id==="vq"){const t=e.target.value.toLowerCase();document.querySelectorAll("#vt tr").forEach(r=>r.hidden=!r.dataset.n.includes(t))}
+});
+addEventListener("hashchange",route);
+
+/* ---------- démarrage ---------- */
+try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)adopt(x)}catch(e){}
+window.claude?.hot?.snapshot?.(()=>({S,tab,q,open:[...open]}));
+function start(h){
+  if(h&&h.S){adopt(h.S);q=h.q||"";open=new Set(h.open||[])}
+  fetch("data.json").then(r=>r.json()).then(d=>{
+    D=d;const o=open;route();if(o.size){open=o;render()}
+    status(db?"":"");
+  }).catch(()=>{$("view").innerHTML='<p class="empty">Les recettes n\'ont pas pu être chargées. Recharge la page.</p>'});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+(async()=>{
+  try{
+    const u=await window.claude?.use?.("user");db=await window.claude?.use?.("db");
+    if(!u||!db){status("Prix gardés sur cet appareil");return}
+    uid=await u.id();if(!uid){status("Prix gardés sur cet appareil");return}
+    const snap=await db.doc(`data/users/${uid}/state`).get();
+    if(snap.exists){const x=snap.data();if((x.saved||0)>(S.saved||0)){adopt(structuredClone(x));try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}render()}else if((S.saved||0)>(x.saved||0))save()}
+    else if(Object.keys(S.prices).length)save();
+    status("Prix synchronisés");
+  }catch(e){status("Prix gardés sur cet appareil")}
+})();
+}
+</script>
+</body>
+</html>
